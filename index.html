@@ -95,15 +95,17 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <h1>Intus</h1>
 <h2>Съдържание</h2>
 <ol class="part2-list"><li><a href="chapter-01-ciphers.html">Глава 1. Шифри в Haskell</a></li></ol>
-<h2 id="chapters">Глави 11-20</h2>
+<div id="gated-contents" hidden><h2 id="chapters">Глави 11-20</h2>
 <ol class="part2-list"><li><a href="chapter-11.html">Глава 11. Функтори</a></li><li><a href="chapter-12.html">Глава 12. Типове суми: или това, или онова</a></li><li><a href="chapter-13.html">Глава 13. Типове произведения: двойки и записи</a></li><li><a href="chapter-14.html">Глава 14. Естествени трансформации</a></li><li><a href="chapter-15.html">Глава 15. Функционални типове: стрелки като неща</a></li><li><a href="chapter-16.html">Глава 16. Групи: когато всяка стъпка може да се върне назад</a></li><li><a href="chapter-17.html">Глава 17. Рекурсия, списъци и сгъване</a></li><li><a href="chapter-18.html">Глава 18. Ефекти: когато функцията прави и нещо друго</a></li><li><a href="chapter-19.html">Глава 19. Апликативни функтори: независими стъпки заедно</a></li><li><a href="chapter-20.html">Глава 20. Монади: стъпки, които зависят една от друга</a></li></ol>
 <h2 id="part2">Част II</h2>
 <p>По-трудните бележки живеят тук, в черната книга.</p>
 <ol class="part2-list"><li><a href="part2-naturality-yoneda.html">Естественост и трикът на Йонеда</a></li><li><a href="part2-functors-naturality-yoneda.html">Функтори, естественост и Йонеда в дълбочина</a></li><li><a href="part2-function-types.html">Функционални типове в дълбочина</a></li><li><a href="part2-sums.html">Типове суми и копроизведения в дълбочина</a></li><li><a href="part2-products.html">Типове произведения, моноидални категории и вътрешни моноиди</a></li><li><a href="part2-adjunctions.html">Спрегнатости</a></li><li><a href="part2-algebras-coalgebras.html">Алгебри и коалгебри</a></li></ol>
 <p class="tool-note">Бележките в Част II са превод и адаптация по Bartosz Milewski, <em>Category Theory for Programmers</em> (<a href="https://github.com/hmemcpy/milewski-ctfp-pdf">оригиналът</a>), под лиценз <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; подробности има на всяка страница.</p>
+</div>
 <nav class="pager" aria-label="Навигация между страници"><span></span><a class="next" href="chapter-01-ciphers.html"><small>Следваща</small>Глава 1. Шифри в Haskell</a></nav>
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+<script>(function(){try{if(localStorage.getItem("intus-cipher-gate")==="1")document.getElementById("gated-contents").hidden=false}catch(e){}})();</script>
 </body>
 </html>

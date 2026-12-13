@@ -85,6 +85,13 @@ html.light .topnav a:hover{color:#d63384}
 html.light figcaption{color:#665d75}
 html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
 html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+.cipher-gate{border:1px solid #333;padding:1.2rem 1rem;margin:2.2rem 0;background:#050505;text-align:center}
+.cipher-gate .coords{font-size:1.05rem;line-height:2;letter-spacing:.18em;margin:0 0 1rem}
+.cipher-gate .gate-key{color:#999;letter-spacing:.14em;margin:0 0 1.2rem}
+.cipher-gate input{background:#000;color:#fff;border:1px solid #888;padding:.55rem .7rem;font-family:inherit;letter-spacing:.25em;text-align:center;text-transform:uppercase;max-width:12rem}
+.cipher-gate .gate-links{text-align:left;margin-top:1.2rem}
+html.light .cipher-gate{border-color:#e7def2;background:#f3edfb}
+html.light .cipher-gate input{background:#fff;color:#241f2e;border-color:#ddd3ec}
 </style>
 <script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
 </head>
@@ -178,7 +185,13 @@ atbash (atbash 24)</code></pre></figure>
 <div class="exercise"><h4>Упражнение 1</h4><p>Какво дава <code>caesar 3 "HASKELL"</code>?</p><details><summary>Покажи отговора</summary><p>KDVNHOO. Всяка буква се мести с три места напред.</p></details></div>
 <div class="exercise"><h4>Упражнение 2</h4><p>Защо <code>caesar 26</code> не променя текста?</p><details><summary>Покажи отговора</summary><p>Защото местенето с 26 е пълен кръг в азбуката от 26 букви, а <code>mod 26</code> го свежда до 0.</p></details></div>
 <div class="exercise"><h4>Упражнение 3</h4><p>С тулчето по-горе, без Atbash, напишете думата MONAD. Колко руни получавате и защо?</p><details><summary>Покажи отговора</summary><p>Пет руни, по една за всяка буква, защото в MONAD няма двойка от таблицата.</p></details></div>
-<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" href="chapter-11.html"><small>Следваща</small>Глава 11. Функтори</a></nav>
+<section class="cipher-gate" id="cipher-gate" aria-label="Intus">
+<p class="coords">5-3-1<br>1-2-3<br>5-2-3<br>4-1-1<br>5-3-5</p>
+<p class="gate-key">haskelljunkie</p>
+<form id="cipher-gate-form"><input id="cipher-gate-input" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Intus"> <button type="submit">[ Intus ]</button></form>
+<ol class="part2-list gate-links" id="cipher-gate-links" hidden><li><a href="chapter-11.html">Глава 11</a></li><li><a href="chapter-12.html">Глава 12</a></li><li><a href="chapter-13.html">Глава 13</a></li><li><a href="chapter-14.html">Глава 14</a></li><li><a href="chapter-15.html">Глава 15</a></li><li><a href="chapter-16.html">Глава 16</a></li><li><a href="chapter-17.html">Глава 17</a></li><li><a href="chapter-18.html">Глава 18</a></li><li><a href="chapter-19.html">Глава 19</a></li><li><a href="chapter-20.html">Глава 20</a></li></ol>
+</section>
+<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" id="cipher-next" href="chapter-11.html" hidden><small>Следваща</small>Глава 11. Функтори</a></nav>
 
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
@@ -240,5 +253,15 @@ atbash (atbash 24)</code></pre></figure>
 })();
 </script>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+<script>
+(function(){
+  var KEY="intus-cipher-gate";
+  function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
+  var form=document.getElementById("cipher-gate-form"),input=document.getElementById("cipher-gate-input"),links=document.getElementById("cipher-gate-links"),next=document.getElementById("cipher-next");
+  function unlock(){if(links)links.hidden=false;if(next)next.hidden=false;if(form)form.hidden=true}
+  try{if(localStorage.getItem(KEY)==="1")unlock()}catch(e){}
+  if(form)form.addEventListener("submit",function(ev){ev.preventDefault();var v=(input.value||"").toUpperCase().replace(/[^A-Z]/g,"");if(fnv(v)==="69f4259d"){try{localStorage.setItem(KEY,"1")}catch(e){}unlock()}else{input.value="";input.focus()}});
+})();
+</script>
 </body>
 </html>
