@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 11. Функтори | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 11</p><h1>Функтори</h1>
+
+<h2><strong>Една карта между карти</strong></h2>
+<p>Досега гледахме една категория: обекти и стрелки между тях.</p>
+<p>Сега си представете две такива карти. Искаме да пренесем цялата първа карта във втората, без да късаме връзките.</p>
+<p>Това е функторът.</p>
+<p>Функторът прави две неща:</p>
+<ul><li>всеки обект от първата категория отива в обект от втората;</li><li>всяка стрелка от първата категория отива в стрелка от втората.</li></ul>
+<p>И най-важното: ако две стрелки можеха да се композират преди пренасянето, след пренасянето пак могат, и резултатът е същият.</p>
+<h2><strong>Пример, който вече познаваме</strong></h2>
+<p>Вземете типовете като обекти и функциите като стрелки.</p>
+<p>Сега вземете конструктора на типове Maybe. Той превръща всеки тип a в нов тип Maybe a:</p>
+<ul><li>Int става Maybe Int;</li><li>Bool става Maybe Bool;</li><li>String става Maybe String.</li></ul>
+<p>Това е пренасянето на обектите.</p>
+<p>Какво става със стрелките? Ако имаме функция:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+:{
+isEven :: Int -&gt; Bool
+isEven n = n `mod` 2 == 0
+:}</code></pre></figure>
+<p>искаме да получим функция:</p>
+<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>Maybe Int -&gt; Maybe Bool</code></pre></figure>
+<p>Тя трябва да работи така:</p>
+<ul><li>ако входът е Nothing, изходът е Nothing;</li><li>ако входът е Just n, прилагаме isEven върху n и увиваме резултата в Just.</li></ul>
+<p>В Haskell това се пише с fmap:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap isEven (Just 4)   -- Just True
+fmap isEven (Just 3)   -- Just False
+fmap isEven Nothing    -- Nothing</code></pre></figure>
+<p>fmap е пренасянето на стрелките.</p>
+<h2><strong>Списъците правят същото</strong></h2>
+<p>Списъкът също е конструктор на типове. Той превръща a в [a].</p>
+<p>Ако имаме функция от Int към Bool, fmap я пренася към функция от [Int] към [Bool], като я прилага върху всеки елемент:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap isEven [1, 2, 3, 4]  -- [False, True, False, True]</code></pre></figure>
+<p>Структурата на списъка се запазва. Променят се само стойностите вътре.</p>
+<p>Това е общата идея: функторът пази формата и пренася стрелките вътре в нея.</p>
+<h2><strong>Двата закона</strong></h2>
+<p>Не всяко пренасяне е функтор. Трябва да пази две неща.</p>
+<h3><strong>1. Идентичността остава идентичност</strong></h3>
+<p>Ако не правим нищо преди пренасянето, не трябва да правим нищо и след него:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: това е закон, не дефиниция за въвеждане
+fmap id x = x</code></pre></figure>
+<p>Пример:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap id (Just 42)  -- Just 42
+fmap id [1, 2, 3]  -- [1, 2, 3]</code></pre></figure>
+<h3><strong>2. Композицията се запазва</strong></h3>
+<p>Ако първо приложим f, после g, резултатът трябва да е същият, както ако първо ги композираме и после пренесем:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: това е закон, не дефиниция за въвеждане
+fmap (g . f) x = fmap g (fmap f x)</code></pre></figure>
+<p>С познатите ни функции:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap (isEven . length) (Just &quot;haskell&quot;)
+-- Just False, защото &quot;haskell&quot; има 7 букви
+fmap isEven (fmap length (Just &quot;haskell&quot;))
+-- пак Just False</code></pre></figure>
+<p>Редът на пренасянето не променя резултата. Това не е дреболия. Това е причината функторите да са полезни: можем да мислим за програмата вътре в структурата, без да се тревожим за самата структура.</p>
+<h2><strong>Как изглежда това в Haskell</strong></h2>
+<p>В стандартната библиотека функторът е типов клас. Следният фрагмент е само за четене, не го копирайте в GHCi, защото Functor вече съществува:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: вече е дефинирано в Prelude
+class Functor f where
+  fmap :: (a -&gt; b) -&gt; f a -&gt; f b</code></pre></figure>
+<p>Прочетете типа бавно:</p>
+<ul><li>f е конструктор на типове, като Maybe или списък;</li><li>(a -&gt; b) е стрелка, която искаме да пренесем;</li><li>f a -&gt; f b е пренесената стрелка.</li></ul>
+<p>Тоест fmap взима стрелка и я повдига да работи вътре в структурата f.</p>
+<h2><strong>Either също е функтор</strong></h2>
+<p>Типът Either e a често се използва за резултат, който може да е грешка (Left e) или успех (Right a).</p>
+<p>fmap действа само върху успешната страна:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap isEven (Right 4)       -- Right True
+fmap isEven (Left &quot;грешка&quot;) -- Left &quot;грешка&quot;</code></pre></figure>
+<p>Малка практическа бележка: когато GHCi показва низ с кирилица, той често го изписва като кодове, например <code>Left &quot;\1075\1088\1077\1096\1082\1072&quot;</code> вместо <code>Left &quot;грешка&quot;</code>. Това е същият текст, само показването е такова. Ако искате да го прочетете нормално, отпечатайте го с <code>putStrLn</code>. В книгата ще пишем резултатите с кирилица, както се четат.</p>
+<p>Грешката минава непокътната. Това е точно поведението, което искаме, когато пишем програми, които могат да се провалят: продължаваме да трансформираме успеха, без всеки път ръчно да проверяваме за грешка.</p>
+<p>По-късно, при монадите, ще видим как да свързваме такива стъпки една след друга. Но първо функторът трябва да е ясен сам по себе си.</p>
+<h2><strong>Какво функторът не е</strong></h2>
+<p>Функторът не е просто „нещо, върху което може да се извика map“.</p>
+<p>Това е добро начало за интуиция, но същността е в законите: идентичност и композиция се запазват. Ако едно пренасяне чупи тези закони, то може да е полезна функция, но не е функтор и разсъжденията ни за него спират да важат.</p>
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p><strong>Упражнение 11.1.</strong> Пресметнете на ръка, после проверете в GHCi:</p></div>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap length (Just &quot;category&quot;)
+fmap length Nothing
+fmap not [True, False, True]</code></pre></figure>
+<div class="exercise"><p><strong>Упражнение 11.2.</strong> Нека double x = 2 * x. Покажете с пример, че:</p></div>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: това е закон, не дефиниция за въвеждане
+fmap (isEven . double) (Just 3) = fmap isEven (fmap double (Just 3))</code></pre></figure>
+<div class="exercise"><p><strong>Упражнение 11.3.</strong> Защо fmap за Either e не променя стойността в Left? Какво би се счупило, ако я променяше?</p></div>
+<div class="exercise"><p><strong>Упражнение 11.4.</strong> Измислете пренасяне за Maybe, което чупи закона за идентичността. Например функция, която винаги връща Nothing. Защо тя не може да бъде fmap на функтор?</p></div>
+<p class="hint">Упътване: приложете я върху Just 42 и сравнете с id.</p>
+<h2><strong>Накъде отиваме</strong></h2>
+<p>Сега вече имаме език за следващите стъпки:</p>
+<ul><li>сумата и произведението също могат да пренасят стрелки, затова по-късно ще говорим за тяхната функториалност;</li><li>естествената трансформация ще бъде начин да сравняваме два функтора;</li><li>монадата ще надгради функтора с начин да свързваме изчисления, които сами връщат структура.</li></ul>
+<p>Без тази глава тези думи висят във въздуха. С нея те имат къде да стъпят.</p>
+<div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h10.html">H10. Functor на практика: fmap</a></span></div>
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-01-ciphers.html"><small>Предишна</small>Глава 1. Шифри в Haskell</a><a class="next" href="chapter-12.html"><small>Следваща</small>Типове суми: или това, или онова</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>

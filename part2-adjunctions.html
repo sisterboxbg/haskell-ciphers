@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Спрегнатости | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main><article class="reading">
+
+<p class="chapter-kicker">Черната книга - Част II</p><h1>Спрегнатости</h1>
+<div class="note license-note"><p><strong>За източниците и лиценза.</strong> Бележките в Част II са превод и адаптация, с преразказ по материали на автора, събирани с години. Страниците „Естественост и трикът на Йонеда“ и „Типове произведения, моноидални категории и вътрешни моноиди“ следват отблизо Bartosz Milewski, <em>Category Theory for Programmers</em> (<a href="https://github.com/hmemcpy/milewski-ctfp-pdf">оригиналът</a>), която е под лиценз <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>. Промените спрямо оригинала са: превод на български, преразказ и съкращения, нова номерация на разделите, фигурите и упражненията и Haskell примери, пригодени за GHCi. Основните други източници са Saunders Mac Lane, Emily Riehl и Eugenia Cheng. Затова и този производен текст се споделя под същия лиценз. Подробности има в <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/bibliography.html">библиографията</a>.</p></div>
+
+<div class="note"><p><strong>Незадължителна бележка.</strong> Част II не е нужна, за да завършите книгата. Четете я само ако ви е любопитно.</p></div>
+<p><em>Незадължителна бележка за напреднали. Тя не е нужна, за да се разбере Част I. Тук събираме на едно място няколко универсални свойства, които вече сме срещали поотделно, и показваме общата им форма: спрегнатост, на английски adjunction.</em></p>
+<h2><strong>Две гледни точки към една и съща стрелка</strong></h2>
+<p>Много конструкции в теорията на категориите изглеждат различни само защото гледаме към тях от две страни. От едната страна имаме стрелка, която излиза от построена структура. От другата страна имаме по-прости данни, от които тази стрелка се получава еднозначно.</p>
+<p>Сумата е добър пример. Стрелка от <code>a + b</code> към <code>c</code> е същото като двойка стрелки: една от <code>a</code> към <code>c</code> и една от <code>b</code> към <code>c</code>. Произведението е обратното: стрелка към <code>a × b</code> е същото като двойка стрелки към двата компонента. Карирането също е такова съответствие: функция от двойка е същото като функция, която връща функция.</p>
+<p>Спрегнатостта е името на тази обща ситуация.</p>
+<p>Нека имаме две категории <code>C</code> и <code>D</code> и два функтора:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+L : C -&gt; D
+R : D -&gt; C</code></pre></figure>
+<p>Казваме, че <code>L</code> е ляво спрегнат на <code>R</code>, а <code>R</code> е дясно спрегнат на <code>L</code>, и пишем <code>L ⊣ R</code>, когато за всеки обект <code>c</code> от <code>C</code> и всеки обект <code>d</code> от <code>D</code> има биекция</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Hom_D(L c, d) ≅ Hom_C(c, R d)</code></pre></figure>
+<p>Тук <code>Hom_D(L c, d)</code> е множеството от стрелките от <code>L c</code> към <code>d</code> в категорията <code>D</code>, а <code>Hom_C(c, R d)</code> е множеството от стрелките от <code>c</code> към <code>R d</code> в категорията <code>C</code>.</p>
+<p>Важно е, че биекцията не е случайна за всяка двойка обекти поотделно. Тя трябва да е естествена и по <code>c</code>, и по <code>d</code>. С други думи, ако преди или след стрелката композираме с друга стрелка, преводът между двете страни трябва да даде същия резултат, независимо дали първо превеждаме и после композираме, или първо композираме и после превеждаме. Без тази съгласуваност имаме само съвпадение на бройки. С нея имаме структура.</p>
+<p>Интуицията е следната. Левият функтор <code>L</code> обикновено строи нещо свободно или събира данни в нова форма. Десният функтор <code>R</code> обикновено забравя част от структурата или дава вътрешна форма, в която данните могат да живеят. Спрегнатостта казва, че стрелките от построеното нещо съответстват точно на стрелките от изходните данни към тази форма, и че съответствието уважава композицията.</p>
+<h2><strong>Карирането като спрегнатост</strong></h2>
+<p>Да фиксираме обект <code>a</code>. Имаме два функтора върху една и съща категория, ако категорията има произведения и експоненциали. Първият добавя <code>a</code> като втори компонент на двойка:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+L c = c × a</code></pre></figure>
+<p>Вторият образува функционалния тип към даден обект:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+R b = b^a</code></pre></figure>
+<p>Тогава спрегнатостта е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+(- × a) ⊣ (-)^a</code></pre></figure>
+<p>и биекцията между стрелките е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Hom(c × a, b) ≅ Hom(c, b^a)</code></pre></figure>
+<p>Отляво стои функция, която приема двойка от среда <code>c</code> и аргумент <code>a</code>. Отдясно стои функция, която приема само средата <code>c</code> и връща функция от <code>a</code> към <code>b</code>. Това е точно карирането от Част I, но казано без Haskell синтаксис.</p>
+<p>В Haskell двете посоки вече имат имена: <code>curry</code> и <code>uncurry</code>. Не ги дефинираме наново.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+let totalPair (x, y) = x + y
+let total = curry totalPair
+total 20 22
+-- 42
+
+let totalPairAgain = uncurry total
+totalPairAgain (20, 22)
+-- 42</code></pre></figure>
+<p>Тук <code>totalPair</code> е стрелка от произведение. След <code>curry</code> получаваме стрелка към функционален тип: първото число настройва функцията, второто я използва. След <code>uncurry</code> се връщаме при двойката.</p>
+<p>Естествеността тук означава, че промяна на средата или на резултата дава същия ефект от двете страни на съответствието. Затова карирането не е синтактичен трик, а универсално свойство на функционалния тип.</p>
+<h2><strong>Сума, произведение и диагоналният функтор</strong></h2>
+<p>Сега да погледнем сумата и произведението през същата призма. За целта ни трябва диагоналният функтор:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Δ : C -&gt; C × C
+Δ c = (c, c)
+Δ f = (f, f)</code></pre></figure>
+<p>Той взима един обект и го записва два пъти, като двойка. На стрелки прави същото: една стрелка става двойка от същата стрелка, повторена два пъти.</p>
+<p>Сумата е функтор от продуктовата категория към изходната:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+(+) : C × C -&gt; C
+(a, b) ↦ a + b</code></pre></figure>
+<p>Твърдението е, че сумата е ляво спрегната на диагоналния функтор:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+(+) ⊣ Δ</code></pre></figure>
+<p>Биекцията е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Hom_C(a + b, c) ≅ Hom_{C × C}((a, b), Δ c)</code></pre></figure>
+<p>Дясната страна е двойка стрелки <code>a -&gt; c</code> и <code>b -&gt; c</code>, защото <code>Δ c = (c, c)</code>. Лявата страна е една стрелка от сумата. Това е универсалното свойство на сумата, което в Част I видяхме като <code>either</code>: за да излезем от <code>Either a b</code>, трябва да кажем какво правим в левия случай и какво правим в десния случай.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+let fromText = length :: String -&gt; Int
+let fromBools = length :: [Bool] -&gt; Int
+either fromText fromBools (Left &quot;София&quot;)
+-- 5
+
+either fromText fromBools (Right [True, False])
+-- 2</code></pre></figure>
+<p>Тук двете стрелки са варианти на <code>length</code> с различни типове: едната работи върху текст, другата върху списък от булеви стойности. Функцията <code>either</code> ги слепва в една стрелка от сумата.</p>
+<p>Произведението е от другата страна на диагоналния функтор:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Δ ⊣ (×)</code></pre></figure>
+<p>Биекцията е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Hom_{C × C}(Δ c, (a, b)) ≅ Hom_C(c, a × b)</code></pre></figure>
+<p>Лявата страна отново е двойка стрелки, този път <code>c -&gt; a</code> и <code>c -&gt; b</code>. Дясната страна е една стрелка към произведението. Това е универсалното свойство на двойката: за да построим двойка, трябва да построим двата компонента.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+let describe text = (length text, reverse text)
+describe "abc"
+-- (3, "cba")</code></pre></figure>
+<p>Тук една стрелка към произведение е направена от две стрелки: едната брои буквите, другата обръща текста.</p>
+<p>Така получаваме веригата</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+(+) ⊣ Δ ⊣ (×)</code></pre></figure>
+<p>Това е малка, но много поучителна картина. Сумата и произведението не са просто две различни конструкции. Те стоят от двете страни на един и същ диагонален функтор. Сумата събира два входа в един изход към общ цел. Произведението разделя един вход към две цели. Диагоналът е мястото, където един обект се гледа като двойка от самия себе си.</p>
+<h2><strong>Единица и коединица</strong></h2>
+<p>Всяка спрегнатост може да се опише и по друг начин: чрез две естествени трансформации, наречени единица и коединица. На английски те са unit и counit. Не ги бъркайте с терминалния обект, който също понякога се нарича единица в друг контекст. Тук става дума за стрелки, които казват как да влезем в спрегнатостта и как да излезем от нея.</p>
+<p>Ако <code>L ⊣ R</code>, единицата е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+η_c : c -&gt; R (L c)</code></pre></figure>
+<p>за всеки обект <code>c</code> от <code>C</code>. Коединицата е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+ε_d : L (R d) -&gt; d</code></pre></figure>
+<p>за всеки обект <code>d</code> от <code>D</code>.</p>
+<p>Единицата казва: от изходния обект можем да отидем към образа му след отиване и връщане през двата функтора. Коединицата казва: след връщане и ново отиване можем да се свием обратно към изходния обект от другата категория.</p>
+<p>Те не са произволни. Трябва да удовлетворяват две равенства, наречени триъгълни тъждества:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+ε_{L c} ∘ L η_c = id_{L c}
+R ε_d ∘ η_{R d} = id_{R d}</code></pre></figure>
+<p>Смисълът им е, че отиването и връщането не губят информация по глупав начин. Ако влезем чрез единицата и веднага излезем чрез коединицата, в подходящия смисъл получаваме обратно същото.</p>
+<p>При карирането единицата и коединицата са много конкретни. За <code>L c = c × a</code> и <code>R b = b^a</code> единицата е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+η_c : c -&gt; (c × a)^a
+η_c x = \y -&gt; (x, y)</code></pre></figure>
+<p>Тя взима среда <code>x</code> и връща функция, която чака аргумент <code>y</code> и прави двойката <code>(x, y)</code>. Коединицата е прилагането:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+ε_b : b^a × a -&gt; b
+ε_b (f, y) = f y</code></pre></figure>
+<p>Тя взима функция и аргумент и ги прилага. Това е същата стрелка <code>apply</code>, която срещнахме при функционалните типове.</p>
+<p>При сумата <code>(+) ⊣ Δ</code> единицата за двойката <code>(a, b)</code> е двойката от двете инекции в сумата:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+η_{(a, b)} = (Left, Right) : (a, b) -&gt; Δ(a + b)</code></pre></figure>
+<p>Коединицата за обект <code>c</code> е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+ε_c : c + c -&gt; c
+ε_c = either id id</code></pre></figure>
+<p>Тя сгъва два еднакви клона в един. Ако и отляво, и отдясно идва стойност от същия тип, няма значение кой клон е избран; връщаме стойността.</p>
+<p>При произведението <code>Δ ⊣ (×)</code> единицата е диагоналната стрелка</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+η_c : c -&gt; c × c
+η_c x = (x, x)</code></pre></figure>
+<p>а коединицата за двойката <code>(a, b)</code> е двойката от проекциите:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+ε_{(a, b)} = (fst, snd) : Δ(a × b) -&gt; (a, b)</code></pre></figure>
+<p>Тук картината е почти видима с очи. Единицата размножава, коединицата проектира. При сумата единицата вкарва в двата клона, коединицата сгъва клоновете. При карирането единицата запомня среда, коединицата прилага функция.</p>
+<h2><strong>Свободни и забравящи конструкции</strong></h2>
+<p>Най-важният пример за спрегнатост извън чистата геометрия на суми и произведения е двойката свободна конструкция и забравящ функтор.</p>
+<p>Нека <code>Mon</code> е категорията на моноидите: обектите са моноиди, стрелките са функции, които запазват неутралния елемент и операцията. Нека <code>Set</code> е категорията на множествата и функциите. Има забравящ функтор</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+U : Mon -&gt; Set</code></pre></figure>
+<p>Той взима моноид и забравя операцията и неутралния елемент. Остава само множеството от елементите му. На стрелки не прави нищо особено: същата функция, но вече гледана само като функция между множества.</p>
+<p>В обратната посока има свободен функтор</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+F : Set -&gt; Mon</code></pre></figure>
+<p>Той взима множество <code>A</code> от генератори и строи свободния моноид върху него. За моноиди това са списъците от елементи на <code>A</code>, с конкатенация като операция и празния списък като неутрален елемент. В Haskell това е типът <code>[a]</code>, когато мислим за него като за моноид спрямо <code>++</code> и <code>[]</code>.</p>
+<p>Спрегнатостта е</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+F ⊣ U</code></pre></figure>
+<p>тоест</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Hom_Mon([A], M) ≅ Hom_Set(A, U M)</code></pre></figure>
+<p>Отдясно стои обикновено присвояване: на всеки генератор от <code>A</code> избираме елемент на моноида <code>M</code>. Отляво стои моноиден хомоморфизъм от списъците към <code>M</code>: функция, която запазва празния списък и конкатенацията. Твърдението е, че присвояването на генераторите определя еднозначно целия хомоморфизъм. Списъкът се оценява, като всеки елемент се замени с избраната стойност и резултатите се комбинират с операцията на моноида.</p>
+<p>В Haskell това е точно <code>foldMap</code>. Той взима функция от елемент към моноид и сгъва списък в една моноидна стойност.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+import Data.Monoid (Sum (..))
+let interpret assign = foldMap assign
+interpret (Sum . length) ["ab", "cde"]
+-- Sum {getSum = 5}</code></pre></figure>
+<p>Тук генераторите са текстове. Присвояването казва: всеки текст да се тълкува като дължината му, опакована в моноида <code>Sum Int</code>. После <code>foldMap</code> разширява това присвояване до целия списък: дължините се събират. Ако моноидът беше текст с конкатенация, същият механизъм щеше да слепва текстове. Ако беше списък, щеше да събира резултати. Формата е една и съща; сменя се само тълкуването на генераторите.</p>
+<p>Това е причината свободните конструкции да са толкова полезни в програмирането. Те отделят синтаксиса от семантиката. Списъкът, дървото или програмата като данни е свободна структура: тя само записва какво трябва да се направи. Интерпретаторът е хомоморфизмът, който казва какво означава записаното в конкретен модел.</p>
+<p>Същата идея стои зад свободните монади, за които ще стане дума в бележката за алгебри и коалгебри, и зад много езици, вградени в Haskell като данни. Първо описваме операциите като конструктори. После даваме тълкуване. Спрегнатостта казва кога тълкуването на генераторите е достатъчно, за да определи тълкуването на всичко.</p>
+<h2><strong>Какво запазват спрегнатите функтори</strong></h2>
+<p>От спрегнатостта следват силни теореми за запазване. Левите спрегнати функтори запазват колимити. Десните спрегнати функтори запазват граници. Няма да доказваме това тук, но си струва да се запомни посоката.</p>
+<p>Сумата е ляв спрегнат функтор и затова се държи добре спрямо колимити. Произведението е десен спрегнат функтор и затова се държи добре спрямо граници. Функционалният тип <code>(-)^a</code> е десен спрегнат и затова запазва произведения и терминалния обект: функция към двойка е двойка функции, функция към единица е само една. Функторът <code>(- × a)</code> е ляв спрегнат и затова запазва суми: това е дистрибутивността</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Запис</span></figcaption><pre><code class="language-haskell">-- Само за четене
+(b + c) × a ≅ b × a + c × a</code></pre></figure>
+<p>която вече срещнахме при функционалните типове.</p>
+<p>Затова спрегнатостта не само описва една конструкция. Тя предсказва как конструкцията се държи спрямо други конструкции.</p>
+<h2><strong>Freyd и дефункционализация: само ориентация</strong></h2>
+<p>Понякога въпросът е обратен: имаме функтор и питаме дали той има спрегнат другар. Например съществува ли свободна алгебра върху всяко множество генератори? Не винаги. Трябват условия за размер и за запазване на граници.</p>
+<p>Теоремата на Freyd дава такива условия. В груба форма: ако категорията е достатъчно пълна, функторът запазва границите - тоест се държи като десен спрегнат - и за всеки обект има малко множество от кандидат-стрелки, през които минават всички останали, тогава съществува левият спрегнат функтор към него. Последното е условието за множество от решения, solution set condition. То пази конструкцията от това да стане твърде голяма за категорията. Тук няма да доказваме теоремата. Достатъчно е да се знае, че свободната конструкция не съществува автоматично.</p>
+<p>Дефункционализацията стои наблизо, но не е спрегнатост. При нея функциите от по-висок ред се заменят с данни: всеки вид затваряне става конструктор, който пази средата си, а отделна функция <code>apply</code> тълкува конструкторите. Когато множеството от възможни затваряния е известно предварително, то може да се представи като сума от средите им, а прилагането става интерпретатор върху тази сума. Това прилича на свободна конструкция: синтаксисът е данни, семантиката е тълкуване. Но не всяка дефункционализация е спрегнатост. Тук я споменаваме само като ориентация.</p>
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p>Упражнение II.A.1. За спрегнатостта <code>(- × a) ⊣ (-)^a</code> посочете кой е левият и кой е десният функтор. После запишете единицата и коединицата като Haskell функции и ги пробвайте върху конкретни стойности.</p></div>
+<div class="exercise"><p>Упражнение II.A.2. Обяснете с думи защо стрелка <code>a + b -&gt; c</code> е същото като двойка стрелки <code>a -&gt; c</code> и <code>b -&gt; c</code>. Къде в това обяснение се използва диагоналният функтор <code>Δ</code>?</p></div>
+<div class="exercise"><p>Упражнение II.A.3. Нека генераторите са буквите <code>'x'</code> и <code>'y'</code>. Изберете тълкуване на всяка буква като текст и използвайте <code>foldMap</code>, за да тълкувате списъка <code>['x', 'y', 'x']</code>. Защо резултатът за целия списък е определен от тълкуването на отделните букви?</p></div>
+<h2><strong>Кратки отговори</strong></h2>
+<p>Отговор II.A.1. Левият функтор е <code>L c = c × a</code>, десният е <code>R b = b^a</code>. Единицата е <code>η_c x = \y -&gt; (x, y)</code>, коединицата е <code>ε_b (f, y) = f y</code>. В Haskell например <code>let eta x y = (x, y)</code> и <code>let epsilon (f, y) = f y</code>; тогава <code>epsilon (eta "среда", 42)</code> дава <code>("среда", 42)</code>.</p>
+<p>Отговор II.A.2. Стрелка от сума трябва да каже какво прави върху левия клон и какво прави върху десния клон. Това са точно две стрелки към една и съща цел <code>c</code>. Двойката от тях е стрелка в продуктовата категория от <code>(a, b)</code> към <code>(c, c)</code>, а <code>(c, c)</code> е <code>Δ c</code>. Затова биекцията е <code>Hom_C(a + b, c) ≅ Hom_{C × C}((a, b), Δ c)</code>.</p>
+<p>Отговор II.A.3. Ако например <code>'x'</code> се тълкува като <code>"ляво-"</code>, а <code>'y'</code> като <code>"дясно-"</code>, тогава <code>foldMap</code> върху <code>['x', 'y', 'x']</code> дава <code>"ляво-дясно-ляво-"</code>. Резултатът е определен, защото списъкът е свободният моноид върху генераторите: тълкуването трябва да запази празния списък и конкатенацията, затова за списък от генератори няма друг избор освен да комбинира тълкуванията им в същия ред.</p>
+
+
+
+<nav class="pager" aria-label="Навигация между страници"><a href="part2-products.html"><small>Предишна</small>Типове произведения, моноидални категории и вътрешни моноиди</a><a class="next" href="part2-algebras-coalgebras.html"><small>Следваща</small>Алгебри и коалгебри</a></nav>
+</article></main>
+<footer>„На групи и монади“ Евгени Екимов. <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
