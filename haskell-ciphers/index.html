@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Intus - черната книга на Haskell</title>
+<meta name="description" content="Intus - черната книга на Haskell: шифри, руни, тежките глави и Част II.">
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+.part2-list li{margin:.5rem 0}
+
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main><article class="reading ciphers-black">
+<p class="welcome">Welcome, Pilgrim</p>
+<h1>Intus</h1>
+<h2>Съдържание</h2>
+<ol class="part2-list"><li><a href="chapter-01-ciphers.html">Глава 1. Шифри в Haskell</a></li></ol>
+<div id="gated-contents" hidden><h2 id="chapters">Глави 11-20</h2><ol class="part2-list" id="gated-chapters"></ol><h2 id="part2">Част II</h2><p>По-трудните бележки живеят тук, в черната книга.</p><ol class="part2-list" id="gated-part2"></ol></div>
+<nav class="pager" aria-label="Навигация между страници"><span></span><a class="next" href="chapter-01-ciphers.html"><small>Следваща</small>Глава 1. Шифри в Haskell</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+<script>(function(){function dec(d,k){var b=atob(d),o="",kb=[];for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);if(c<128)kb.push(c);else if(c<2048){kb.push(192|(c>>6),128|(c&63))}else{kb.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}}var bytes=[];for(var j=0;j<b.length;j++)bytes.push(b.charCodeAt(j)^kb[j%kb.length]);return new TextDecoder().decode(new Uint8Array(bytes))}function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ("0000000"+h.toString(16)).slice(-8)}try{var k=localStorage.getItem("intus-cipher-key");if(k&&fnv(k)==="69f4259d"){var d=JSON.parse(dec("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",k));function fill(id,items){var ol=document.getElementById(id);items.forEach(function(it){var li=document.createElement("li"),a=document.createElement("a");a.href=it[0];a.textContent=it[1];li.appendChild(a);ol.appendChild(li)})}fill("gated-chapters",d.c);fill("gated-part2",d.p);document.getElementById("gated-contents").hidden=false}}catch(e){}})();</script>
+</body>
+</html>

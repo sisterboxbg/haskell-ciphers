@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Глава 19. Апликативни функтори: независими стъпки заедно | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0}.lesson-link{border:1px solid #333;padding:.8rem 1rem;margin:1rem 0}figure{margin:1rem 0}figcaption{color:#999;font-size:.8rem}svg{max-width:100%;height:auto;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border-bottom:1px solid #2a2a2a;padding:.35rem}footer{text-align:center;color:#666;font-size:.75rem;padding:1rem}
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main class="wrap"><article class="reading">
+<p class="chapter-kicker">Глава 19</p><h1>Апликативни функтори: независими стъпки заедно</h1>
+
+<p>В предишната глава научихме да обявяваме ефектите в типа. Функцията вече не крие, че може да се провали, да върне много възможности или да общува с външния свят. Резултатът идва в контекст: <code>Maybe b</code>, <code>Either String b</code>, <code>[b]</code>, <code>IO b</code> и така нататък.</p>
+<p>Сега идва практичният въпрос: как се работи с такива резултати, без всеки път да отваряме опаковката ръчно?</p>
+<p>От функторите вече знаем една операция. <code>fmap</code> прилага обикновена функция към стойността вътре в контекста:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+fmap (+1) (Just 41)
+-- Just 42
+
+fmap (+1) Nothing
+-- Nothing</code></pre></figure>
+<p>Това работи, когато имаме една опакована стойност и една обикновена функция. Но какво става, когато имаме две опаковани стойности и искаме да ги съберем? Например две числа, всяко от които може да липсва:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+Just 20
+Just 22
+-- искаме: Just 42</code></pre></figure>
+<p>Можем да напишем ръчна проверка с <code>case</code>, но това бързо става досадно. Ако едното липсва, резултатът липсва. Ако и двете ги има, събираме ги. Тази форма се повтаря толкова често, че заслужава собствено име.</p>
+<p>Това име е апликативен функтор.</p>
+<h2><strong>Независими стъпки</strong></h2>
+<p>Представете си, че попълвате формуляр с две полета: име и фамилия. Двете полета са независими. Не е нужно да знаете името, за да попитате за фамилията, нито обратното. Накрая събирате двете в един поздрав.</p>
+<p>Или си представете рецепта, за която трябват брашно и мляко. Можете да проверите и двете, преди да започнете. Ако едното липсва, рецептата не може да продължи. Ако и двете са налице, комбинирате ги.</p>
+<p>Това е сърцето на апликативните функтори: няколко независими изчисления с ефект се комбинират в едно изчисление, а резултатите им се подават на обикновена функция.</p>
+<p>Думата „независими“ е важна. Всяка стъпка е известна предварително. Никоя не чака резултата от предишната, за да реши какво да прави. Когато това условие е изпълнено, апликативният функтор е точно инструментът, който ни трябва.</p>
+<h2><strong>Двете операции: pure и &lt;*&gt;</strong></h2>
+<p>Апликативният функтор добавя две операции към функтора. В Haskell класът изглежда приблизително така:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: класът вече съществува в Haskell
+class Functor f =&gt; Applicative f where
+  pure :: a -&gt; f a
+  (&lt;*&gt;) :: f (a -&gt; b) -&gt; f a -&gt; f b</code></pre></figure>
+<p>Не се плашете от подписа. Той казва две прости неща.</p>
+<p>Първо, <code>pure</code> взема обикновена стойност и я слага в контекст без допълнителен ефект. За <code>Maybe</code> това означава да я опаковаме с <code>Just</code>. За списък означава списък с един елемент. За <code>IO</code> означава действие, което не прави нищо във външния свят и просто дава стойността.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+pure 42 :: Maybe Int
+-- Just 42
+
+pure 42 :: [Int]
+-- [42]</code></pre></figure>
+<p>Второ, операторът <code>&lt;*&gt;</code> прилага опакована функция към опакована стойност. Ако функцията е в контекст и аргументът е в контекст, резултатът също е в контекст.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+Just (+1) &lt;*&gt; Just 41
+-- Just 42
+
+Just (+1) &lt;*&gt; Nothing
+-- Nothing
+
+Nothing &lt;*&gt; Just 41
+-- Nothing</code></pre></figure>
+<p>Тук <code>Just (+1)</code> е функция, която може да липсва. <code>Just 41</code> е число, което може да липсва. Резултатът е число, което може да липсва. Контекстът се запазва и се пренася през операцията.</p>
+<p>Има и удобен оператор <code>&lt;$&gt;</code>, който е просто <code>fmap</code>, записан като оператор:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(+1) &lt;$&gt; Just 41
+-- Just 42</code></pre></figure>
+<p>Това позволява да пишем комбинирането на няколко стойности в един ред, който се чете почти като обикновено прилагане на функция.</p>
+<h2><strong>Събиране на две числа, които може да липсват</strong></h2>
+<p>Сега можем да съберем две числа в <code>Maybe</code>, без ръчно да отваряме опаковките:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(+) &lt;$&gt; Just 20 &lt;*&gt; Just 22
+-- Just 42
+
+(+) &lt;$&gt; Just 20 &lt;*&gt; Nothing
+-- Nothing
+
+(+) &lt;$&gt; Nothing &lt;*&gt; Just 22
+-- Nothing</code></pre></figure>
+<p>Как работи това? Функцията <code>(+)</code> приема две числа. Първо <code>&lt;$&gt;</code> я прилага към първото опаковано число. Получаваме опакована функция, която чака второто число. После <code>&lt;*&gt;</code> прилага тази опакована функция към второто опаковано число.</p>
+<p>Тук ни помага карирането от Глава 15. Функция на два аргумента може да се разглежда като функция, която приема първия аргумент и връща функция за втория. Апликативният функтор използва точно това: подаваме аргументите един по един, но всеки от тях е в контекст.</p>
+<p>Същото работи и за функция на три аргумента:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(\x y z -&gt; x + y + z) &lt;$&gt; Just 10 &lt;*&gt; Just 20 &lt;*&gt; Just 12
+-- Just 42</code></pre></figure>
+<p>Ако някой от аргументите липсва, целият резултат липсва. Така се държи <code>Maybe</code>: едно липсващо парче прави цялото изчисление невъзможно.</p>
+<h2><strong>Either: първата грешка спира всичко</strong></h2>
+<p>При <code>Either</code> контекстът носи грешка. Апликативното комбиниране работи по същия начин, но ако се появи <code>Left</code>, резултатът е тази грешка.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(+) &lt;$&gt; Right 20 &lt;*&gt; Right 22
+-- Right 42
+
+(+) &lt;$&gt; Left "липсва първото число" &lt;*&gt; Right 22
+-- Left "липсва първото число"
+
+(+) &lt;$&gt; Right 20 &lt;*&gt; Left "липсва второто число"
+-- Left "липсва второто число"</code></pre></figure>
+<p>Ако и двете страни са грешки, <code>Either</code> запазва първата срещната грешка и не събира останалите. Това е подходящо, когато искаме да спрем при първия проблем.</p>
+<p>Понякога обаче искаме обратното: да проверим всички полета на формуляра и да покажем всички грешки наведнъж. За това често се използва тип, наречен <code>Validation</code>. Той прилича на <code>Either</code>, но при комбиниране събира грешките, вместо да запази само първата.</p>
+<p>В базовия пакет <code>base</code> няма готов <code>Validation</code> - нито в Prelude, нито другаде в него; такъв тип се взима от външни библиотеки. Затова тук го показваме само като идея:</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: опростена форма на идеята
+data Validation e a = Failure e | Success a</code></pre></figure>
+<p>Ако грешките са списък от съобщения, две неуспешни проверки могат да дадат списък с две съобщения. Това е много удобно за формуляри: потребителят вижда всички проблеми наведнъж, вместо да поправя един, да изпрати отново и да открие следващия.</p>
+<p>За тази глава не е нужно да пишете собствен <code>Validation</code>. Важно е да видите, че един и същ апликативен модел може да има различно поведение при грешки: <code>Either</code> спира при първата, а <code>Validation</code> ги събира.</p>
+<h2><strong>Списъци: всички комбинации</strong></h2>
+<p>При списъците контекстът означава много възможности. Апликативното комбиниране тогава дава всички комбинации.</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(+) &lt;$&gt; [1, 2] &lt;*&gt; [10, 20]
+-- [11, 21, 12, 22]</code></pre></figure>
+<p>Тук първото число може да бъде 1 или 2, а второто може да бъде 10 или 20. Резултатът съдържа всички суми: 1 + 10, 1 + 20, 2 + 10 и 2 + 20. Редът е този, който Haskell произвежда; важно е, че никоя комбинация не е загубена.</p>
+<p>Същото става с избор на цвят и размер:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(,) &lt;$&gt; ["червен", "син"] &lt;*&gt; ["S", "M"]
+-- [("червен","S"),("червен","M"),("син","S"),("син","M")]</code></pre></figure>
+<p>Това е много полезно, когато генерираме варианти: всички комбинации от няколко независими избора. Не е нужно да пишем вложени цикли или ръчни рекурсии. Формата на изчислението сама казва: вземи всеки цвят и всеки размер и направи двойка.</p>
+<h2><strong>IO: две независими действия</strong></h2>
+<p>Апликативният модел работи и с <code>IO</code>. Ако искаме да прочетем име и фамилия и да направим поздрав, двете четения са независими като стойности: поздравът чака и двете, но никое четене не зависи от резултата на другото.</p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+greeting :: IO String
+greeting = (\firstName lastName -&gt; "Здравейте, " ++ firstName ++ " " ++ lastName ++ "!") &lt;$&gt; getLine &lt;*&gt; getLine</code></pre></figure>
+<p>Тук <code>getLine</code> се среща два пъти. Когато действието се изпълни, първо ще се прочете един ред, после втори, и накрая ще се направи текстът. Редът на действията във външния свят е важен и Haskell го пази. Но като структура изчислението е известно предварително: прочети две неща и ги комбинирай.</p>
+<p>Това е разликата между „независими“ и „едновременни“. Апликативният функтор не обещава, че действията ще се случат в един и същи миг. Той обещава, че формата на изчислението не зависи от междинните резултати. При <code>IO</code> действията пак се изпълняват в ред, но този ред е определен от програмата, а не от това, което потребителят е написал.</p>
+<h2><strong>Как да четем апликативен израз</strong></h2>
+<p>В началото записът с <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code> може да изглежда като редица от странни знаци. Има прост начин да се чете. Първо погледнете обикновената функция в началото. После погледнете всеки аргумент след нея и се запитайте в какъв контекст се намира той.</p>
+<p>Например:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+(\name age -&gt; name ++ " е на " ++ show age ++ " години") &lt;$&gt; Just "Мария" &lt;*&gt; Just 37
+-- Just "Мария е на 37 години"</code></pre></figure>
+<p>Обикновената функция приема име и възраст и прави изречение. Името обаче е в <code>Maybe</code>, защото може да липсва. Възрастта също е в <code>Maybe</code>, защото може да липсва. Апликативният запис казва: ако и двете ги има, направете изречението; ако нещо липсва, целият резултат липсва.</p>
+<p>Същият прочит работи и при други контексти. При <code>Either</code> аргументите могат да бъдат грешки. При списък всеки аргумент има няколко възможности. При <code>IO</code> всеки аргумент идва от действие. Функцията в началото остава обикновена и чиста. Контекстът около аргументите решава как ще се комбинират ефектите.</p>
+<p>Това разделяне е много ценно. Чистата част на програмата казва какво искаме да направим с данните. Апликативната част казва откъде идват данните и какво се случва, ако някое парче липсва, има няколко възможности или трябва да бъде получено от външния свят. Когато тези две неща не са смесени, кодът се чете по-лесно и се тества по-лесно.</p>
+<p>Затова, когато видите апликативен израз, не се опитвайте да го разшифровате знак по знак. Прочетете го като изречение: „приложи тази функция към тези независими изчисления и запази контекста им“.</p>
+<h2><strong>Малко закони, без да се давим в тях</strong></h2>
+<p>Както функторите имат закони, така и апликативните функтори имат правила, които пазят поведението им разумно. За начинаещия са достатъчни две интуиции.</p>
+<p>Първо, <code>pure</code> не трябва да добавя излишен ефект. Ако сложим стойност в контекст с <code>pure</code> и после я комбинираме, не трябва да се появява провал, допълнителна възможност или действие във външния свят.</p>
+<p>Второ, комбинирането на чисти стойности трябва да се държи като обикновено прилагане на функция:</p>
+<figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
+pure (+) &lt;*&gt; pure 20 &lt;*&gt; pure 22 :: Maybe Int
+-- Just 42</code></pre></figure>
+<p>Това е същото като <code>pure 42</code>, само че минава през апликативната машина. Ако това не беше вярно, <code>pure</code> нямаше да означава „без ефект“.</p>
+<p>Не е нужно да запомняте всички закони сега. Достатъчно е да знаете, че апликативният функтор не е произволен трик, а дисциплинирана форма: контекстът се комбинира предвидимо, а обикновената функция остава обикновена.</p>
+<h2><strong>Границата: когато следващата стъпка зависи от резултата</strong></h2>
+<p>Апликативният функтор е силен, но има ясна граница. Той комбинира стъпки, които са известни предварително. Не може да избере следващата стъпка въз основа на резултата от предишната.</p>
+<p>Представете си, че първо питате потребителя за номер на поръчка. После, според този номер, търсите поръчката в база данни. Второто действие зависи от първото: не знаете какво да търсите, докато не получите номера.</p>
+<p>Или представете си, че четете число. Ако то е положително, искате да прочетете още едно число. Ако е нула, спирате. Следващото действие зависи от резултата.</p>
+<p>Апликативният функтор не може да изрази това, защото структурата на изчислението трябва да бъде известна, преди резултатите да пристигнат. Той може да каже: „вземи тези две неща и ги комбинирай“. Не може да каже: „вземи първото нещо, погледни го и после реши какво да вземеш“.</p>
+<p>Това не е слабост, която трябва да се крие. Това е полезна граница. Когато стъпките са независими, апликативният стил прави това ясно. Читателят вижда веднага, че никоя стъпка не чака друга, за да бъде избрана. При проверка на формуляр това означава, че можем да съберем всички грешки. При списъци означава всички комбинации. При действия може да означава, че те по принцип биха могли да се изпълнят паралелно, ако контекстът позволява това.</p>
+<p>Но когато следващата стъпка зависи от предишния резултат, ни трябва по-силен инструмент. Трябва ни начин да свържем изчисление с функция, която получава резултата и връща следващо изчисление. Това е работата на монадите, към които отиваме в следващата глава.</p>
+<h2><strong>Мост към монадите</strong></h2>
+<p>Сега вече имаме три нива на работа с контекст.</p>
+<p>Функторът променя стойността вътре в контекста. Апликативният функтор комбинира няколко независими стойности в контекст. Монадата ще позволи следващото изчисление да зависи от предишния резултат.</p>
+<p>Това е като стълба. Всяко следващо стъпало дава повече сила, но и по-малко предварителна яснота за формата на изчислението. Затова добрият програмист не използва най-силния инструмент навсякъде. Ако стига <code>fmap</code>, използва <code>fmap</code>. Ако стъпките са независими, апликативният стил казва това. Ако следващата стъпка зависи от резултата, тогава идва монадата.</p>
+<p>В следващата глава ще видим как се свързват зависими стъпки и защо заглавието на книгата най-сетне стига до монадите.</p>
+<h2><strong>Упражнения</strong></h2>
+<div class="exercise"><p><strong>Упражнение 19.1.</strong> Пресметнете в GHCi: <code>(*) &lt;$&gt; Just 6 &lt;*&gt; Just 7</code> и <code>(*) &lt;$&gt; Just 6 &lt;*&gt; Nothing</code>. Обяснете с едно изречение защо вторият резултат е такъв.</p></div>
+<div class="exercise"><p><strong>Упражнение 19.2.</strong> Напишете израз, който събира три числа в <code>Either String Int</code>, като използвате <code>&lt;$&gt;</code> и <code>&lt;*&gt;</code>. Пробвайте го с три <code>Right</code> стойности и с една <code>Left</code> стойност.</p></div>
+<div class="exercise"><p><strong>Упражнение 19.3.</strong> Използвайте апликативен стил, за да направите всички двойки от плодове <code>["ябълка", "круша"]</code> и цветове <code>["червен", "зелен"]</code>. Какъв е резултатът?</p></div>
+<div class="exercise"><p><strong>Упражнение 19.4.</strong> Обяснете разликата между <code>Either</code> и <code>Validation</code> при проверка на формуляр с две грешни полета. Кое поведение е по-удобно за потребителя и защо?</p></div>
+<div class="exercise"><p><strong>Упражнение 19.5.</strong> Дайте пример за две стъпки, които не могат да се комбинират само апликативно, защото втората зависи от резултата на първата. Обяснете къде точно е зависимостта.</p></div>
+<div class="lesson-link"><span>Haskell пътечка към тази глава: </span><span><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/h12.html">H12. Applicative на практика</a></span></div>
+<nav class="pager" aria-label="Навигация между страници"><a href="chapter-18.html"><small>Предишна</small>Ефекти: когато функцията прави и нещо друго</a><a class="next" href="chapter-20.html"><small>Следваща</small>Монади: стъпки, които зависят една от друга</a></nav>
+</article></main>
+<footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Типове суми и копроизведения в дълбочина | Intus - черната книга на Haskell</title>
+<style>
+body{margin:0;background:#000;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);color:#f2f2f2;font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.7;letter-spacing:.02em;text-shadow:0 0 6px rgba(255,255,255,.18)}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.2rem 1rem}
+h1,h2,h3,h4{font-family:"Courier New",Courier,monospace;color:#fff;line-height:1.3}
+h1{font-size:1.35rem;letter-spacing:.08em} h2{font-size:1.15rem;margin-top:2.2rem} h3{font-size:1rem}
+a{color:#fff;text-decoration:none;border-bottom:1px dotted #888}
+a:hover{border-bottom-color:#fff}
+.welcome{font-size:1.35rem;letter-spacing:.14em;color:#fff;margin:0 0 1.8rem;text-transform:none}
+.chapter-kicker{color:#999;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.goal-box,.summary-box,.exercise,.warning-text,.rune-tool{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+code{color:#fff}
+.codeblock{border:1px solid #333;margin:1.1rem 0;background:#050505}
+.codeblock figcaption{border-bottom:1px solid #333;padding:.35rem .7rem;color:#999;font-size:.78rem}
+.code-label{margin-right:.8rem;color:#ddd}
+.codeblock pre,.decode-steps{margin:0;padding:.8rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.55}
+.decode-steps{border:1px solid #333;background:#050505;margin:1.1rem 0}
+.decode-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:1.1rem 0}
+.decode-table th,.decode-table td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+.decode-table th{color:#999;font-weight:normal}
+.decode-table .runes{font-size:1.05rem;color:#fff;white-space:nowrap}
+.decode-table .sum{text-align:right;white-space:nowrap}
+.steps li{margin:.35rem 0}
+.warning-text p{margin:.25rem 0}
+.table-wrap{overflow-x:auto}
+.rune-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rune-table caption{color:#999;text-align:left;margin-bottom:.5rem}
+.rune-table td{border-bottom:1px solid #2a2a2a;padding:.35rem .2rem;text-align:center;color:#eee}
+.rune-table .r{font-size:1.25rem;color:#fff}
+.rune-tool label{display:block;margin:.7rem 0 .3rem;color:#ddd}
+.rune-tool textarea{width:100%;box-sizing:border-box;background:#000;color:#fff;border:1px solid #444;padding:.6rem;font-family:"Courier New",Courier,monospace;font-size:1rem}
+.rune-tool .rune-out{font-size:1.3rem}
+.tool-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.tool-row label{margin:0}
+button{background:#000;color:#fff;border:1px solid #888;padding:.4rem .9rem;font-family:inherit;cursor:pointer}
+button:hover{background:#222}
+.tool-note{color:#999;font-size:.85rem}
+details summary{cursor:pointer;color:#ccc}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;font-size:.85rem}
+.pager small{display:block;color:#888}
+.pager .next{text-align:right}
+footer{text-align:center;color:#777;font-size:.75rem;padding:1rem 1rem 2rem}
+.topnav{max-width:760px;margin:0 auto;padding:1rem 1.2rem 0;display:flex;gap:1rem;flex-wrap:wrap;font-size:.78rem}
+.topnav a{color:#999;border:none} .topnav a:hover{color:#fff}
+
+.note,.goal-box,.summary-box{border:1px solid #333;padding:.9rem 1rem;margin:1.1rem 0;background:#050505}
+img{max-width:100%;background:#fff;padding:.4rem;box-sizing:border-box}
+figure{margin:1.1rem 0} figcaption{color:#999;font-size:.8rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.1rem 0}
+th,td{border-bottom:1px solid #2a2a2a;padding:.4rem .35rem;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.math,.display-math{overflow-x:auto}
+.part2-list li{margin:.5rem 0}
+
+/* Intus light theme: white book design */
+.theme-toggle{margin-left:auto;background:transparent;color:#999;border:1px solid #444;padding:.25rem .7rem;font-family:inherit;font-size:.78rem;cursor:pointer}
+.theme-toggle:hover{color:#fff;border-color:#888}
+html.light body{background:#fff;background-image:none;color:#241f2e;font-family:Georgia,"Times New Roman",serif;font-size:17px;letter-spacing:0;text-shadow:none}
+html.light h1,html.light h2,html.light h3,html.light h4{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#3f1d6e}
+html.light a{color:#5e2b97;border-bottom-color:rgba(214,51,132,.45)}
+html.light a:hover{color:#d63384;border-bottom-color:#d63384}
+html.light .welcome{color:#3f1d6e}
+html.light .chapter-kicker{color:#d63384}
+html.light .goal-box,html.light .summary-box,html.light .exercise,html.light .warning-text,html.light .rune-tool,html.light .note,html.light .lesson-link{border-color:#e7def2;background:#f3edfb}
+html.light code{color:#3f1d6e}
+html.light .codeblock{border-color:#ddd3ec;background:#fff}
+html.light .codeblock figcaption{border-bottom-color:#ddd3ec;color:#665d75;background:#f7f3fc}
+html.light .code-label{color:#5e2b97}
+html.light .decode-steps{border-color:#e7def2;background:#fff}
+html.light .decode-table th,html.light .decode-table td,html.light th,html.light td{border-bottom-color:#e7def2}
+html.light .decode-table th{color:#665d75}
+html.light .decode-table .runes{color:#3f1d6e}
+html.light .rune-table caption{color:#665d75}
+html.light .rune-table td{border-bottom-color:#e7def2;color:#241f2e}
+html.light .rune-table .r{color:#5e2b97}
+html.light .rune-tool label{color:#241f2e}
+html.light .rune-tool textarea{background:#fff;color:#241f2e;border-color:#ddd3ec}
+html.light button{background:#5e2b97;color:#fff;border-color:#5e2b97}
+html.light button:hover{background:#d63384;border-color:#d63384}
+html.light .tool-note{color:#665d75}
+html.light details summary{color:#5e2b97}
+html.light .pager small{color:#665d75}
+html.light footer{color:#665d75}
+html.light .topnav a{color:#665d75}
+html.light .topnav a:hover{color:#d63384}
+html.light figcaption{color:#665d75}
+html.light .theme-toggle{background:#fff;color:#5e2b97;border-color:#5e2b97}
+html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d63384}
+</style>
+<script>try{if(localStorage.getItem("intus-theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Основна навигация"><a href="index.html">Съдържание</a><a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/">На групи и монади</a><button class="theme-toggle" type="button" aria-pressed="false">Светла тема</button></nav>
+<main><article class="reading">
+
+<p class="chapter-kicker">Черната книга - Част II</p><h1>Типове суми и копроизведения в дълбочина</h1>
+<div class="note license-note"><p><strong>За източниците и лиценза.</strong> Бележките в Част II са превод и адаптация, с преразказ по материали на автора, събирани с години. Страниците „Естественост и трикът на Йонеда“ и „Типове произведения, моноидални категории и вътрешни моноиди“ следват отблизо Bartosz Milewski, <em>Category Theory for Programmers</em> (<a href="https://github.com/hmemcpy/milewski-ctfp-pdf">оригиналът</a>), която е под лиценз <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>. Промените спрямо оригинала са: превод на български, преразказ и съкращения, нова номерация на разделите, фигурите и упражненията и Haskell примери, пригодени за GHCi. Основните други източници са Saunders Mac Lane, Emily Riehl и Eugenia Cheng. Затова и този производен текст се споделя под същия лиценз. Подробности има в <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/bibliography.html">библиографията</a>.</p></div>
+
+<div class="note"><p><strong>Незадължителна бележка.</strong> Част II не е нужна, за да завършите книгата. Четете я само ако ви е любопитно.</p></div>
+<p><strong>Основна философска идея</strong><strong>
+</strong>В теорията на категориите обектите нямат вътрешна структура и не надничаме в техните елементи. Докато произведението (Product) се дефинира чрез входящи стрелки (mapping-in), сумата (Sum Type / Coproduct) се дефинира дуално чрез изходящи стрелки (mapping-out): да дефинираш функция от a + b към c, е напълно еквивалентно на това да дадеш двойка функции (f : a -&gt; c, g : b -&gt; c).</p>
+<p><strong>1. Строителни тухлички: 0, 1, 2 (Bool) и Изброявания</strong></p>
+<p><strong>Композиране на обекти: </strong>Преди да съберем произволни два типа a и b, започваме с най-простите обекти в категорията: началния обект 0 (Void) и терминалния обект 1 (Unit). Събирайки терминалния обект със себе си (1 + 1), получаваме обекта 2, който в програмирането познаваме като Bool.</p>
+<p><strong>O</strong><strong>т миналите глави:</strong><strong>
+</strong><strong>0 (Void </strong><strong>е</strong><strong> Начален обект): </strong>Няма входящи стрелки (освен идентичността) и няма глобални елементи (1 -&gt; 0). Притежава единствено изходяща стрелка absurd :: Void -&gt; a, към всеки обект (<em>експлозия от противоречие</em> в логиката).</p>
+<p><strong>1 (Unit) е терминален обект: </strong>Има единствена входяща стрелка (!) :: a -&gt; () от всеки обект и единствен глобален елемент () :: () -&gt; (). В логиката съответства на истината (True ⊤).</p>
+<p><strong>2 = 1 + 1 (Bool): </strong>Дефинира се чрез два конструктора (инекции) от терминалния обект: True :: () -&gt; Bool и False :: () -&gt; Bool. Всяко изображение h :: Bool -&gt; A се определя еднозначно от двойка елементи (x, y) на A.</p>
+<p></p>
+<figure class="book-figure"><img src="assets/figures/rId68.png" alt="Picture 39" loading="lazy"></figure>
+<p><em>                               </em><em>Haskell: Bool и обобщени изброими типове (Enumerations)</em></p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+-- GADT дефиниция и елиминация (if-then-else / pattern matching)
+:{
+data Bool where
+  True  :: Bool
+  False :: Bool
+:}
+
+-- Универсално свойство: двойка елементи (x, y) определя функция Bool -&gt; A
+:{
+elimBool :: a -&gt; a -&gt; (Bool -&gt; a)
+elimBool x y b = if b then x else y
+:}
+
+-- Изброим тип с три конструктора (1 + 1 + 1)
+data RGB = Red | Green | Blue
+
+:{
+elimRGB :: a -&gt; a -&gt; a -&gt; (RGB -&gt; a)
+elimRGB x y z c = case c of
+  Red   -&gt; x
+  Green -&gt; y
+  Blue  -&gt; z
+:}</code></pre></figure>
+<p>Внимание: блокът по-горе е само за четене. Ако го въведете в GHCi, <code>data Bool</code> създава нов тип със същото име и нови конструктори <code>True</code> и <code>False</code>, които засенчват готовите. Тогава <code>if b then ...</code> пада с грешка от вида <code>Couldn't match expected type 'Prelude.Bool'</code>, защото <code>if</code> очаква готовия <code>Prelude.Bool</code>. Същото важи и за предефинираните <code>Either</code>, <code>Maybe</code> и <code>Bifunctor</code> по-долу: те показват формата на дефиницията, а в GHCi използваме готовите.</p>
+<p><strong>Дефиниция на Sum Type (Either a b) и Универсално свойство</strong></p>
+<p><strong>От 1 + 1 към a + b: </strong>Когато заменим единиците в 1 + 1 с произволни типове a и b, получаваме копроизведението a + b (в Haskell: Either a b). То се задава чрез две правила за въвеждане (инекциите Left и Right) и универсално правило за елиминация (mapping-out).</p>
+<p></p>
+<figure class="book-figure"><img src="assets/figures/rId70.png" alt="Picture 40" loading="lazy"><figcaption><em>Фиг. 2: Комутативна диаграма на сумата. За всяка двойка стрелки f : a -&gt; c и g : b -&gt; c съществува единствена стрелка h = [f, g] : a + b -&gt; c.</em></figcaption></figure>
+<ul><li><strong>Правила за въвеждане (Introduction): </strong>Left :: a -&gt; Either a b и Right :: b -&gt; Either a b влагат компонентите в сумата.</li><li><strong>Правило за елиминация (Elimination): </strong>Всяка функция h :: Either a b -&gt; c поражда двойка (h . Left, h . Right), и обратно - всяка двойка (f, g) еднозначно определя h = either f g.</li><li><strong>Правило за изчисление (β-редукция): </strong>Прилагането на елиминатора върху конструирана стойност възстановява съответния клон: either f g (Left a) = f a и either f g (Right b) = g b.</li><li><strong>Уникалност (η-конверсия): </strong>Възстановяването на конструкторите дава идентичността: either Left Right = id (η-конверсия).</li></ul>
+<p><em>Haskell: Either a b, универсалният елиминатор either и Maybe a </em><em>≅</em><em> 1 + a</em></p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+:{
+data Either a b where
+  Left  :: a -&gt; Either a b
+  Right :: b -&gt; Either a b
+:}
+
+-- Каноничен елиминатор (копроизведение на морфизми [f, g])
+:{
+either :: (a -&gt; c) -&gt; (b -&gt; c) -&gt; Either a b -&gt; c
+either f g e = case e of
+  Left  a -&gt; f a
+  Right b -&gt; g b
+:}
+
+-- Обратна посока на биекцията: разлагане на изходяща стрелка
+:{
+unEither :: (Either a b -&gt; c) -&gt; (a -&gt; c, b -&gt; c)
+unEither h = (h . Left, h . Right)
+:}
+
+-- Maybe a като сума 1 + a (частични функции)
+data Maybe a = Nothing | Just a</code></pre></figure>
+<h2><strong>Съответствието на Къри</strong><strong>-</strong><strong>Хауърд</strong><strong>-</strong><strong>Ламбек</strong></h2>
+<p><strong>Единна перспектива: </strong>Сумата в теорията на категориите, типът Either в програмирането и логическата дизюнкция (OR) са три лица на една и съща абстракция:</p>
+<p></p>
+<figure class="book-figure"><img src="assets/figures/rId72.png" alt="Picture 41" loading="lazy"></figure>
+<h2><strong>Кокартезиански категории и Алгебра на сумите</strong></h2>
+<p><strong>Аритметика на типовете: </strong>Категория, в която съществуват начален обект 0 и копроизведение a + b за всяка двойка обекти, се нарича <strong>кокартезианска</strong> (<strong>cocartesian category</strong>). В нея сумата образува симетрична моноидална структура с неутрален елемент 0, като всички алгебрични закони важат с точност до изоморфизъм (≅).</p>
+<p><strong>Неутрален елемент (Identity): </strong>a + 0 ≅ a (и 1 + 0 ≅ 1) - прибавянето на Void не добавя нови стойности, защото единствената стрелка от 0 към целевия обект е absurd.</p>
+<p><strong>Комутативност (Symmetry): </strong>a + b ≅ b + a - симетрията между Left и Right се свидетелства от инволюцията swapEither.</p>
+<p><strong>Асоциативност (Associativity): </strong>(a + b) + c ≅ a + (b + c) - вложените суми се прегрупират без загуба на информация чрез асоциатор.</p>
+<p><strong>Дистрибутивност спрямо произведение: </strong>(b + c) × a ≅ (b × a) + (c × a) - в бикартезиански затворени категории (BCC) произведението се разпределя над сумата (тъй като функторът (− × a) е ляво спрегнат на експоненциала (−)^a и следователно запазва колимитите).</p>
+<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>-- 1. Неутрален елемент: Either a Void ≅ a
+-- Void и absurd идват от Data.Void, не от Prelude:
+-- import Data.Void (Void, absurd)
+elimZero :: Either a Void -&gt; a
+elimZero (Left a)  = a
+elimZero (Right v) = absurd v
+
+introZero :: a -&gt; Either a Void
+introZero = Left
+
+-- 2. Комутативност: Either a b ≅ Either b a
+swapEither :: Either a b -&gt; Either b a
+swapEither (Left a)  = Right a
+swapEither (Right b) = Left b
+
+-- 3. Асоциативност: Either (Either a b) c ≅ Either a (Either b c)
+assocSum :: Either (Either a b) c -&gt; Either a (Either b c)
+assocSum (Left (Left a))  = Left a
+assocSum (Left (Right b)) = Right (Left b)
+assocSum (Right c)        = Right (Right c)
+
+-- 4. Дистрибутивност: (Either b c, a) ≅ Either (b, a) (c, a)
+undist :: (Either b c, a) -&gt; Either (b, a) (c, a)
+undist (Left b, a)  = Left (b, a)
+undist (Right c, a) = Right (c, a)</code></pre></figure>
+<h2><strong>Функториалност на сумата (Bifunctor)</strong></h2>
+<p><strong>Повдигане на двойка стрелки (bimap): </strong>Сумата е ковариантна и по двата си аргумента - тя е бифунктор (+) : C × C -&gt; C. Ако разполагаме с два морфизма f : a -&gt; a' и g : b -&gt; b', композициите (Left' . f) и (Right' . g) образуват коклин (cospan) към a' + b', което по универсалното свойство индуцира единствен морфизъм f + g : a + b -&gt; a' + b'.</p>
+<figure class="book-figure"><img src="assets/figures/rId74.png" alt="Picture 42" loading="lazy"><figcaption><em> </em><em>Фиг</em><em>. 3: </em><em>Функториалност на сумата. Двойката морфизми (f, g) се повдига до bimap f g = either (Left . f) (Right . g).</em></figcaption></figure>
+<p><em>Haskell: Инстанция на Bifunctor за Either</em></p>
+<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
+:{
+class Bifunctor f where
+  bimap :: (a -&gt; a&#x27;) -&gt; (b -&gt; b&#x27;) -&gt; f a b -&gt; f a&#x27; b&#x27;
+:}
+
+:{
+instance Bifunctor Either where
+  -- Категоричен запис чрез универсалния елиминатор:
+  bimap f g = either (Left . f) (Right . g)
+  -- Еквивалентно чрез pattern matching:
+  -- bimap f _ (Left a)  = Left (f a)
+  -- bimap _ g (Right b) = Right (g b)
+:}</code></pre></figure>
+<h2><strong>По-висша абстракция: колимити и спрегнатост</strong></h2>
+<p><strong>Развитие на концепцията в книгата: </strong>В по-късните глави на книгата Бартош Милевски преформулира сумите на три по-високи нива на абстракция, които обединяват алгебричните типове с универсалните конструкции:</p>
+<p><strong> Копроизведението като колимит и коконус (cocone)</strong></p>
+<p><strong>Формула с естествен изоморфизъм: </strong>Нека J е дискретната категория с два обекта {1, 2}. Диаграма D : J -&gt; C избира двойка обекти ⟨a, b⟩, а константният функтор Δc : J -&gt; C избира целевия обект c. Естествена трансформация α : D -&gt; Δc представлява двойка стрелки към общ връх - коконус (cocone). Не го бъркайте с коклина (cospan), който е двойка стрелки от два обекта към общ трети, без диаграмата да е фиксирана. Копроизведението a + b е представящият обект (колимитът) на тези конуси:</p>
+<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>[J, C](D, Δc) ≅ C(a + b, c)   ⟺   [J, C](⟨a, b⟩, Δc) ≅ C(a + b, c)</code></pre></figure>
+<p><strong>Спрегнатост (+)</strong><strong> </strong><strong>⊣</strong><strong> Δ (Sum Adjunction)</strong></p>
+<p><strong>Единица и коединица на спрегнатостта: </strong>Двойката стрелки (f : a -&gt; c, g : b -&gt; c) е единичен морфизъм в продуктовата категория C × C от ⟨a, b⟩ към Δc = ⟨c, c⟩, където Δ : C -&gt; C × C е диагоналният функтор. Така сумата се оказва ляво спрегнат функтор на Δ (докато произведението е дясно спрегнат: (+) ⊣ Δ ⊣ (×)):</p>
+<p></p>
+<figure class="book-figure"><img src="assets/figures/rId76.png" alt="Picture 43" loading="lazy"><figcaption><em>Фиг. 4: Спрегнатостта (+) </em><em>⊣</em><em> </em><em>Δ</em><em> </em><em>свързва</em><em> </em><em>морфизмите</em><em> </em><em>в</em><em> C </em><em>×</em><em> C </em><em>с</em><em> </em><em>морфизмите</em><em> </em><em>от</em><em> a + b </em><em>в</em><em> C.</em></figcaption></figure>
+<ul><li><strong>Единица (Unit η): </strong>Замествайки c с a + b, идентичността id_{a+b} се пренася в единицата η : ⟨a, b⟩ -&gt; Δ(a + b), чиито компоненти са точно инекциите ⟨Left, Right⟩.</li><li><strong>Коединица (Counit ε / Codiagonal): </strong>Замествайки ⟨a, b⟩ с Δc, идентичността id_{Δc} се пренася в коединицата ε : c + c -&gt; c, известна като codiagonal (either id id) - функцията, която сгъва два еднакви клона в един.</li></ul>
+<h2><strong>Решения на ключови упражнения за суми</strong></h2>
+<p><em>Haskell: решения на избрани упражнения за копроизведения</em></p>
+<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>-- Всичките 4 функции от Bool -&gt; Bool (2^2 = 4)
+idBool, notBool, constTrue, constFalse :: Bool -&gt; Bool
+idBool     b = if b then True  else False
+notBool    b = if b then False else True
+constTrue  b = if b then True  else True
+constFalse b = if b then False else False
+
+-- Канонична стрелка (вижте и упражнение II.13.4 в „Типове произведения“): Either b (a, b) -&gt; (Maybe a, b)
+maybeAB :: Either b (a, b) -&gt; (Maybe a, b)
+maybeAB (Left b)       = (Nothing, b)
+maybeAB (Right (a, b)) = (Just a,  b)
+
+-- Изоморфизъм (Bool, a) ≅ Either a a
+toEither :: (Bool, a) -&gt; Either a a
+toEither (True,  x) = Left x
+toEither (False, x) = Right x
+
+fromEither :: Either a a -&gt; (Bool, a)
+fromEither (Left x)  = (True,  x)
+fromEither (Right x) = (False, x)</code></pre></figure>
+
+
+
+<nav class="pager" aria-label="Навигация между страници"><a href="part2-function-types.html"><small>Предишна</small>Функционални типове в дълбочина</a><a class="next" href="part2-products.html"><small>Следваща</small>Типове произведения, моноидални категории и вътрешни моноиди</a></nav>
+</article></main>
+<footer>„На групи и монади“ Евгени Стоянов. <span style="font-size:.85em">haskell junkie</span></footer>
+<script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
+</body>
+</html>
