@@ -159,7 +159,7 @@ calculateWithBind (-100)
 <p>Типът на <code>&gt;&gt;=</code> е:</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
 (&gt;&gt;=) :: m a -&gt; (a -&gt; m b) -&gt; m b</code></pre></figure>
-<p>Прочетете го бавно. Първият аргумент е изчисление или контекст <code>m a</code>, който по някакъв начин води до стойност от тип <code>a</code>. Вторият аргумент е функция, която взима тази стойност и произвежда следващо изчисление <code>m b</code>. Резултатът е обединеното изчисление <code>m b</code>.</p>
+<p>Прочетете го внимателно. Първият аргумент е изчисление или контекст <code>m a</code>, който по някакъв начин води до стойност от тип <code>a</code>. Вторият аргумент е функция, която взима тази стойност и произвежда следващо изчисление <code>m b</code>. Резултатът е обединеното изчисление <code>m b</code>.</p>
 <p>За <code>Maybe</code> можем да напишем същата идея под друго име, за да я видим отвътре:</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi
 :{

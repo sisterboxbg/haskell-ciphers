@@ -130,7 +130,7 @@ three = Succ (Succ (Succ Zero))
 three
 -- Succ (Succ (Succ Zero))</code></pre></figure>
 <p>Типът се казва <code>Nat</code>, от английското <em>natural</em>, естествено число. Той има два конструктора. <code>Zero</code> е нулата. <code>Succ</code> идва от <em>successor</em>, следващо число, и приема едно <code>Nat</code>, за да направи ново <code>Nat</code>.</p>
-<p>Прочетете дефиницията бавно: едно естествено число е или <code>Zero</code>, или <code>Succ</code> на друго естествено число. Това „друго“ отново е или <code>Zero</code>, или <code>Succ</code> на още едно. Типът се споменава в собствената си дефиниция. Това е рекурсивен тип: формата му съдържа по-малка версия на същата форма.</p>
+<p>Прочетете дефиницията внимателно: едно естествено число е или <code>Zero</code>, или <code>Succ</code> на друго естествено число. Това „друго“ отново е или <code>Zero</code>, или <code>Succ</code> на още едно. Типът се споменава в собствената си дефиниция. Това е рекурсивен тип: формата му съдържа по-малка версия на същата форма.</p>
 <p>Записът <code>deriving Show</code> казва на Haskell да може да показва стойностите като текст. Без него GHCi щеше да се оплаче, че не знае как да отпечата <code>three</code>.</p>
 <p>Сега да превърнем нашето число обратно в обикновено цяло число. Дъното е ясно: <code>Zero</code> става <code>0</code>. Стъпката също: ако знаем колко е <code>n</code>, тогава <code>Succ n</code> е с едно повече.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Пробвайте в GHCi

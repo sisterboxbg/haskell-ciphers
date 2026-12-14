@@ -161,7 +161,7 @@ fmap isEven (fmap length (Just &quot;haskell&quot;))
 <figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене: вече е дефинирано в Prelude
 class Functor f where
   fmap :: (a -&gt; b) -&gt; f a -&gt; f b</code></pre></figure>
-<p>Прочетете типа бавно:</p>
+<p>Прочетете типа внимателно:</p>
 <ul><li>f е конструктор на типове, като Maybe или списък;</li><li>(a -&gt; b) е стрелка, която искаме да пренесем;</li><li>f a -&gt; f b е пренесената стрелка.</li></ul>
 <p>Тоест fmap взима стрелка и я повдига да работи вътре в структурата f.</p>
 <h2><strong>Either също е функтор</strong></h2>
