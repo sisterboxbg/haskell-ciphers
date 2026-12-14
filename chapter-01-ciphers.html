@@ -103,8 +103,8 @@ html.light .cipher-gate input{background:#fff;color:#241f2e;border-color:#ddd3ec
 <div class="goal-box"><strong>Цел:</strong> Да напишете малък шифър в Haskell, да видите защо обратната стъпка го разшифрова и после да разчетете една истинска страница с руни.</div>
 <p>Тази глава обяснява страницата с руните преди <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/preface.html">предговора</a>. Ще напишем един от най-старите шифри и ще го обърнем наопаки.</p>
 <h2>Шифърът на Цезар</h2>
-<p>Идеята е проста: всяка буква се мести с фиксиран брой места в азбуката. При местене с 3 буквата A става D, B става E, а Z се завърта обратно към C. Юлий Цезар е използвал такова местене, а Graham Hutton го използва като пример в своята книга за Haskell. Тук го преразказваме с наши думи.</p>
-<p>Първо местенето на една буква. Кодовете на главните латински букви вървят подред, затова изваждаме кода на <code>'A'</code>, добавяме местенето, взимаме остатъка при деление на 26 и връщаме обратно към буква. Остатъкът, <code>mod</code>, е това, което завърта края на азбуката към началото.</p>
+<p>Идеята е следната: всяка буква се мести с фиксиран брой позиции в азбуката. При преместване с 3 позиции, буквата A става D, B става E, а Z се завърта обратно към C. Юлий Цезар е използвал шифъра, за да кореспондира по-приватно.</p>
+<p>Първо преместването на една буква. Кодовете на главните латински букви вървят подред, затова изваждаме кода на <code>'A'</code>, добавяме преместването, взимаме остатъка при деление на 26 и връщаме обратно към буква. Остатъкът, <code>mod</code>, е това, което завърта края на азбуката към началото.</p>
 <figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">import Data.Char (chr, isAsciiUpper, ord)
 
 shift :: Int -&gt; Char -&gt; Char
@@ -123,8 +123,8 @@ main = mapM_ putStrLn [p, c, p']
     p  = "PROGRAMMING PRAXIS"
     c  = caesar 3 p
     p' = caesar (-3) c</code></pre></figure>
-<p>Забележете колко малко е същинският шифър: <code>caesar n = map (shift n)</code>. Функцията <code>shift n</code> знае какво да прави с една буква, а <code>map</code> я прилага към всяка буква на текста. Интервалите остават непокътнати, защото гардът пуска само главните латински букви.</p>
-<p>Разшифроването не е нова програма. То е същата програма с обратно местене: <code>caesar (-3)</code> връща всяка буква три места назад. В езика на книгата това е обратна стрелка: първо шифровате, после разшифровате и сте отново в началото.</p>
+<p>Забележете каква малка част от кода е същинският шифър: <code>caesar n = map (shift n)</code>. Функцията <code>shift n</code> знае какво да прави с една буква, а <code>map</code> я прилага към всяка буква на текста. Интервалите остават непокътнати, защото гардът пропуска само главните латински букви.</p>
+<p>Разшифроването не е някаква нова програма. Това си е същата програма, но с обратно преместване: <code>caesar (-3)</code> връща всяка буква три места назад. В езика на книгата това е обратна стрелка: първо шифровате, после разшифровате и сте отново в началото.</p>
 <figure class="codeblock"><figcaption><span class="code-label try">Пробвайте в GHCi</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">let shift n c = if c &gt;= 'A' &amp;&amp; c &lt;= 'Z' then toEnum (fromEnum 'A' + ((fromEnum c - fromEnum 'A' + n) `mod` 26)) else c
 map (shift 3) "PROGRAMMING PRAXIS"
 map (shift (-3)) "SURJUDPPLQJ SUDALV"</code></pre></figure>
@@ -139,11 +139,11 @@ atbash i = 28 - i
 atbash (atbash 24)</code></pre></figure>
 <p>Резултатът е 24, откъдето сме тръгнали. Това е малка инволюция: стрелка, която е обратна на самата себе си. В Глава 10 ще срещнете изоморфизмите, а в Глава 16 групите, където всяка стъпка може да се върне назад. Шифрите са добър първи пример и за двете.</p>
 <h2>Една страница от Liber Primus</h2>
-<p>През 2014 г. загадката Cicada 3301 публикува <em>Liber Primus</em>, книга, написана с 29 руни. Азбуката се нарича Gematria Primus. Всяка руна отговаря на латинска буква или на двойка букви като TH и NG, и носи просто число. Някои латински букви споделят руна: U и V са една руна, C и K също, S и Z също. Затова разчетеният текст понякога изглежда като BOOC вместо BOOK и читателят довършва смисъла.</p>
+<p>През 2014 г. загадката Cicada 3301 публикува <em>Liber Primus</em>, книга, написана с 29 руни. Азбуката се нарича Gematria Primus. Всяка руна отговаря на латинска буква или на двойка букви като TH и NG, и носи просто число. Някои латински букви споделят руна: U и V са една руна, C и K също, S и Z също. Затова разчетеният текст понякога изглежда като BOOC вместо BOOK, а читателят го асоциира смислово, честа практика в сферата на шифроването и дешифроването.</p>
 <div class="table-wrap"><table class="rune-table"><caption class="caption">Gematria Primus: руна, латински запис и просто число.</caption><tr><td><span class="r">ᚠ</span><br>F<br>2</td><td><span class="r">ᚢ</span><br>U<br>3</td><td><span class="r">ᚦ</span><br>TH<br>5</td><td><span class="r">ᚩ</span><br>O<br>7</td><td><span class="r">ᚱ</span><br>R<br>11</td><td><span class="r">ᚳ</span><br>C<br>13</td><td><span class="r">ᚷ</span><br>G<br>17</td><td><span class="r">ᚹ</span><br>W<br>19</td><td><span class="r">ᚻ</span><br>H<br>23</td><td><span class="r">ᚾ</span><br>N<br>29</td></tr><tr><td><span class="r">ᛁ</span><br>I<br>31</td><td><span class="r">ᛄ</span><br>J<br>37</td><td><span class="r">ᛇ</span><br>EO<br>41</td><td><span class="r">ᛈ</span><br>P<br>43</td><td><span class="r">ᛉ</span><br>X<br>47</td><td><span class="r">ᛋ</span><br>S<br>53</td><td><span class="r">ᛏ</span><br>T<br>59</td><td><span class="r">ᛒ</span><br>B<br>61</td><td><span class="r">ᛖ</span><br>E<br>67</td><td><span class="r">ᛗ</span><br>M<br>71</td></tr><tr><td><span class="r">ᛚ</span><br>L<br>73</td><td><span class="r">ᛝ</span><br>NG<br>79</td><td><span class="r">ᛟ</span><br>OE<br>83</td><td><span class="r">ᛞ</span><br>D<br>89</td><td><span class="r">ᚪ</span><br>A<br>97</td><td><span class="r">ᚫ</span><br>AE<br>101</td><td><span class="r">ᚣ</span><br>Y<br>103</td><td><span class="r">ᛡ</span><br>IA<br>107</td><td><span class="r">ᛠ</span><br>EA<br>109</td></tr></table></div>
-<p>Първата страница на книгата се казва A WARNING, предупреждение. Тя е шифрована точно с Atbash: всяка руна е заменена с огледалната си в таблицата от 29 руни. Самата страница стои сама <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/warning.html">преди предговора</a>.</p>
+<p>Първата страница на книгата се казва A WARNING, предупреждение. Тя е шифрована точно с Atbash: всяка руна е заменена с огледалната си в таблицата от 29 руни. Това е страницата от раздела <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/warning.html">„Предупреждение“</a> в „бялата книга“.</p>
 <figure style="margin:1.2rem auto;text-align:center"><img src="assets/liber-primus-warning.jpg" alt="Страницата A WARNING от Liber Primus" style="max-width:min(92vw,520px);height:auto;background:#fff"><figcaption style="color:#999;font-size:.8rem;margin-top:.4rem">Страницата A WARNING от Liber Primus (Cicada 3301, 2014). Транскрипцията на руните по-долу следва общностната транскрипция на страницата.</figcaption></figure>
-<h3>Ето как се разчита, стъпка по стъпка</h3>
+<h3>Ето как да я разчетем стъпка по стъпка</h3>
 <ol class="steps">
 <li>Преписвате руните ред по ред. Точката • разделя думите.</li>
 <li>Номерирате руните в таблицата Gematria Primus от 0 до 28: F е 0, U е 1 и така до EA, което е 28.</li>
@@ -180,10 +180,10 @@ atbash (atbash 24)</code></pre></figure>
 </div>
 <p class="tool-note">Двойките TH, EO, NG, OE, AE, IA и EA са по една руна, а ING се пише с една руна NG, както в Liber Primus. V се пише с руната на U, K с руната на C, Z с руната на S.</p>
 </div>
-<div class="summary-box"><h3>Обобщение</h3><p>Шифърът на Цезар е местене, Atbash е огледало. И при двата разшифроването е обратната стрелка на шифроването. В Haskell цялата работа се събира в една функция за една буква и един <code>map</code> за целия текст.</p></div>
+<div class="summary-box"><h3>Обобщение</h3><p>Шифърът на Цезар е препозициониране, Atbash е огледало. И при двата разшифроването е обратната стрелка на шифроването. В Haskell цялата работа се събира в една функция за една буква и един <code>map</code> за целия текст.</p></div>
 <h2>Упражнения</h2>
 <div class="exercise"><h4>Упражнение 1</h4><p>Какво дава <code>caesar 3 "HASKELL"</code>?</p><details><summary>Покажи отговора</summary><p>KDVNHOO. Всяка буква се мести с три места напред.</p></details></div>
-<div class="exercise"><h4>Упражнение 2</h4><p>Защо <code>caesar 26</code> не променя текста?</p><details><summary>Покажи отговора</summary><p>Защото местенето с 26 е пълен кръг в азбуката от 26 букви, а <code>mod 26</code> го свежда до 0.</p></details></div>
+<div class="exercise"><h4>Упражнение 2</h4><p>Защо <code>caesar 26</code> не променя текста?</p><details><summary>Покажи отговора</summary><p>Защото преместването с 26 е пълен кръг в азбуката от 26 букви, а <code>mod 26</code> го свежда до 0.</p></details></div>
 <div class="exercise"><h4>Упражнение 3</h4><p>С тулчето по-горе, без Atbash, напишете думата MONAD. Колко руни получавате и защо?</p><details><summary>Покажи отговора</summary><p>Пет руни, по една за всяка буква, защото в MONAD няма двойка от таблицата.</p></details></div>
 <section class="cipher-gate" id="cipher-gate" aria-label="Intus">
 <p class="coords">5-3-1<br>1-2-3<br>5-2-3<br>4-1-1<br>5-3-5</p>
