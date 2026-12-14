@@ -189,9 +189,9 @@ atbash (atbash 24)</code></pre></figure>
 <p class="coords">5-3-1<br>1-2-3<br>5-2-3<br>4-1-1<br>5-3-5</p>
 <p class="gate-key">haskelljunkie</p>
 <form id="cipher-gate-form"><input id="cipher-gate-input" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Intus"> <button type="submit">[ Intus ]</button></form>
-<ol class="part2-list gate-links" id="cipher-gate-links" hidden><li><a href="chapter-11.html">Глава 11</a></li><li><a href="chapter-12.html">Глава 12</a></li><li><a href="chapter-13.html">Глава 13</a></li><li><a href="chapter-14.html">Глава 14</a></li><li><a href="chapter-15.html">Глава 15</a></li><li><a href="chapter-16.html">Глава 16</a></li><li><a href="chapter-17.html">Глава 17</a></li><li><a href="chapter-18.html">Глава 18</a></li><li><a href="chapter-19.html">Глава 19</a></li><li><a href="chapter-20.html">Глава 20</a></li></ol>
+<ol class="part2-list gate-links" id="cipher-gate-links" hidden></ol>
 </section>
-<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" id="cipher-next" href="chapter-11.html" hidden><small>Следваща</small>Глава 11. Функтори</a></nav>
+<nav class="pager" aria-label="Навигация между страници"><a href="index.html"><small>Предишна</small>Съдържание</a><a class="next" id="cipher-next" hidden><small>Следваща</small><span id="cipher-next-title"></span></a></nav>
 
 </article></main>
 <footer>Intus - черната книга на Haskell - <span style="font-size:.85em">haskell junkie</span></footer>
@@ -255,12 +255,12 @@ atbash (atbash 24)</code></pre></figure>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
 <script>
 (function(){
-  var KEY="intus-cipher-gate";
+function dec(d,k){var b=atob(d),o="",kb=[];for(var i=0;i<k.length;i++){var c=k.charCodeAt(i);if(c<128)kb.push(c);else if(c<2048){kb.push(192|(c>>6),128|(c&63))}else{kb.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}}var bytes=[];for(var j=0;j<b.length;j++)bytes.push(b.charCodeAt(j)^kb[j%kb.length]);return new TextDecoder().decode(new Uint8Array(bytes))}
   function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ("0000000"+h.toString(16)).slice(-8)}
   var form=document.getElementById("cipher-gate-form"),input=document.getElementById("cipher-gate-input"),links=document.getElementById("cipher-gate-links"),next=document.getElementById("cipher-next");
-  function unlock(){if(links)links.hidden=false;if(next)next.hidden=false;if(form)form.hidden=true}
-  try{if(localStorage.getItem(KEY)==="1")unlock()}catch(e){}
-  if(form)form.addEventListener("submit",function(ev){ev.preventDefault();var v=(input.value||"").toUpperCase().replace(/[^A-Z]/g,"");if(fnv(v)==="69f4259d"){try{localStorage.setItem(KEY,"1")}catch(e){}unlock()}else{input.value="";input.focus()}});
+  function unlock(k){var items=JSON.parse(dec("GglvJyQgIjkhPmxjfGokNT8hZmBhcJ3XnPqC/ZT+keJtdX1jD2FkF2MxJSU8NTc/aX1zfCUwIS1wYWRukcGd/5zxgv+U/GFjf2YRbXIWZi8pMz0wKTN/fHdiKSYgKG5tcm+U35HpnfSc84L9ZH1ycBBobBpwLiwtMSYoNmFwZmMsOCw+b2hsY4LelPeR4p32nPFyfHBuHH5tH24iOiw0OCQgYHV5bzo5KSBjfm1mnNKC9pT8keCd9GxwZ28ZYGEJbyckICI5IT5sY3tqJDU/IWZgYXCd15z6gv2U/pHibXV6Yw9hZBdjMSUlPDU3P2l9dnwlMCEtcGFkbpHBnf+c8YL/lPxhY3pmEW1yFmYvKTM9MCkzf3x8YikmIChubXJvlN+R6Z30nPOC/WR9eXAQaGwacC4sLTEmKDZhcGtjLDgsPm9obGOC3pT3keKd9pzxcnx9bhx+bR9uIjosNDgkIGB2fG86OSkgY35tZpzSgvaU/JHgnfRsc2JvGRE=",k));links.innerHTML="";items.forEach(function(it){var li=document.createElement("li"),a=document.createElement("a");a.href=it[0];a.textContent=it[1];li.appendChild(a);links.appendChild(li)});links.hidden=false;next.href=items[0][0];document.getElementById("cipher-next-title").textContent=items[0][1]+". Функтори";next.hidden=false;if(form)form.hidden=true}
+  try{var k=localStorage.getItem("intus-cipher-key");if(k&&fnv(k)==="69f4259d")unlock(k)}catch(e){}
+  if(form)form.addEventListener("submit",function(ev){ev.preventDefault();var v=(input.value||"").toUpperCase().replace(/[^A-Z]/g,"");if(fnv(v)==="69f4259d"){try{localStorage.setItem("intus-cipher-gate","1");localStorage.setItem("intus-cipher-key",v)}catch(e){}unlock(v)}else{input.value="";input.focus()}});
 })();
 </script>
 </body>
