@@ -100,165 +100,83 @@ html.light .theme-toggle:hover{background:#fdeef6;color:#d63384;border-color:#d6
 <main><article class="reading">
 
 <p class="chapter-kicker">Черната книга - Част II</p><h1>Типове суми и копроизведения в дълбочина</h1>
-<div class="note license-note"><p><strong>За източниците и лиценза.</strong> Бележките в Част II са превод и адаптация, с преразказ по материали на автора, събирани с години. Страниците „Естественост и трикът на Йонеда“ и „Типове произведения, моноидални категории и вътрешни моноиди“ следват отблизо Bartosz Milewski, <em>Category Theory for Programmers</em> (<a href="https://github.com/hmemcpy/milewski-ctfp-pdf">оригиналът</a>), която е под лиценз <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>. Промените спрямо оригинала са: превод на български, преразказ и съкращения, нова номерация на разделите, фигурите и упражненията и Haskell примери, пригодени за GHCi. Основните други източници са Saunders Mac Lane, Emily Riehl и Eugenia Cheng. Затова и този производен текст се споделя под същия лиценз. Подробности има в <a href="https://359haskelljunkie.github.io/na-grupi-i-monadi/bibliography.html">библиографията</a>.</p></div>
+<div class="goal-box"><p><strong>Цел.</strong> Да погледнем сумите от страната на стрелките: какво точно обещава един тип-сума, защо <code>Either</code> е неговият най-добър представител в Haskell и какво печелим, когато мислим за избора като за универсално свойство, а не като за таг в паметта.</p></div>
 
-<div class="note"><p><strong>Незадължителна бележка.</strong> Част II не е нужна, за да завършите книгата. Четете я само ако ви е любопитно.</p></div>
-<p><strong>Основна философска идея</strong><strong>
-</strong>В теорията на категориите обектите нямат вътрешна структура и не надничаме в техните елементи. Докато произведението (Product) се дефинира чрез входящи стрелки (mapping-in), сумата (Sum Type / Coproduct) се дефинира дуално чрез изходящи стрелки (mapping-out): да дефинираш функция от a + b към c, е напълно еквивалентно на това да дадеш двойка функции (f : a -&gt; c, g : b -&gt; c).</p>
-<p><strong>1. Строителни тухлички: 0, 1, 2 (Bool) и Изброявания</strong></p>
-<p><strong>Композиране на обекти: </strong>Преди да съберем произволни два типа a и b, започваме с най-простите обекти в категорията: началния обект 0 (Void) и терминалния обект 1 (Unit). Събирайки терминалния обект със себе си (1 + 1), получаваме обекта 2, който в програмирането познаваме като Bool.</p>
-<p><strong>O</strong><strong>т миналите глави:</strong><strong>
-</strong><strong>0 (Void </strong><strong>е</strong><strong> Начален обект): </strong>Няма входящи стрелки (освен идентичността) и няма глобални елементи (1 -&gt; 0). Притежава единствено изходяща стрелка absurd :: Void -&gt; a, към всеки обект (<em>експлозия от противоречие</em> в логиката).</p>
-<p><strong>1 (Unit) е терминален обект: </strong>Има единствена входяща стрелка (!) :: a -&gt; () от всеки обект и единствен глобален елемент () :: () -&gt; (). В логиката съответства на истината (True ⊤).</p>
-<p><strong>2 = 1 + 1 (Bool): </strong>Дефинира се чрез два конструктора (инекции) от терминалния обект: True :: () -&gt; Bool и False :: () -&gt; Bool. Всяко изображение h :: Bool -&gt; A се определя еднозначно от двойка елементи (x, y) на A.</p>
-<p></p>
-<figure class="book-figure"><img src="assets/figures/rId68.png" alt="Picture 39" loading="lazy"></figure>
-<p><em>                               </em><em>Haskell: Bool и обобщени изброими типове (Enumerations)</em></p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
--- GADT дефиниция и елиминация (if-then-else / pattern matching)
-:{
-data Bool where
-  True  :: Bool
-  False :: Bool
-:}
+<p>В първата книга сумата се появи като начин да кажем „или едното, или другото“. Тук ще обърнем въпроса. Вместо да питаме какво съдържа една сума, ще питаме какво можем да правим с нея. Отговорът се оказва толкова точен, че той сам определя типа до изоморфизъм. Това е стилът на цялата черна книга: обектът е това, което стрелките около него позволяват.</p>
 
--- Универсално свойство: двойка елементи (x, y) определя функция Bool -&gt; A
-:{
-elimBool :: a -&gt; a -&gt; (Bool -&gt; a)
-elimBool x y b = if b then x else y
-:}
+<h2>Изборът като договор</h2>
+<p>Представете си, че имате два типа, <code>a</code> и <code>b</code>, и искате тип, чиито стойности са или стойност от <code>a</code>, или стойност от <code>b</code>, като винаги се знае от кой клон идва. В Haskell това е <code>Either a b</code> с конструктори <code>Left</code> и <code>Right</code>. Но конструкторите са само половината от договора. Другата половина е: ако някой ви даде две функции, една от <code>a</code> към <code>c</code> и една от <code>b</code> към <code>c</code>, вие можете да ги слепите в една функция от сумата към <code>c</code> - и то по точно един разумен начин.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>data Either a b = Left a | Right b
 
--- Изброим тип с три конструктора (1 + 1 + 1)
-data RGB = Red | Green | Blue
-
-:{
-elimRGB :: a -&gt; a -&gt; a -&gt; (RGB -&gt; a)
-elimRGB x y z c = case c of
-  Red   -&gt; x
-  Green -&gt; y
-  Blue  -&gt; z
-:}</code></pre></figure>
-<p>Внимание: блокът по-горе е само за четене. Ако го въведете в GHCi, <code>data Bool</code> създава нов тип със същото име и нови конструктори <code>True</code> и <code>False</code>, които засенчват готовите. Тогава <code>if b then ...</code> пада с грешка от вида <code>Couldn't match expected type 'Prelude.Bool'</code>, защото <code>if</code> очаква готовия <code>Prelude.Bool</code>. Същото важи и за предефинираните <code>Either</code>, <code>Maybe</code> и <code>Bifunctor</code> по-долу: те показват формата на дефиницията, а в GHCi използваме готовите.</p>
-<p><strong>Дефиниция на Sum Type (Either a b) и Универсално свойство</strong></p>
-<p><strong>От 1 + 1 към a + b: </strong>Когато заменим единиците в 1 + 1 с произволни типове a и b, получаваме копроизведението a + b (в Haskell: Either a b). То се задава чрез две правила за въвеждане (инекциите Left и Right) и универсално правило за елиминация (mapping-out).</p>
-<p></p>
-<figure class="book-figure"><img src="assets/figures/rId70.png" alt="Picture 40" loading="lazy"><figcaption><em>Фиг. 2: Комутативна диаграма на сумата. За всяка двойка стрелки f : a -&gt; c и g : b -&gt; c съществува единствена стрелка h = [f, g] : a + b -&gt; c.</em></figcaption></figure>
-<ul><li><strong>Правила за въвеждане (Introduction): </strong>Left :: a -&gt; Either a b и Right :: b -&gt; Either a b влагат компонентите в сумата.</li><li><strong>Правило за елиминация (Elimination): </strong>Всяка функция h :: Either a b -&gt; c поражда двойка (h . Left, h . Right), и обратно - всяка двойка (f, g) еднозначно определя h = either f g.</li><li><strong>Правило за изчисление (β-редукция): </strong>Прилагането на елиминатора върху конструирана стойност възстановява съответния клон: either f g (Left a) = f a и either f g (Right b) = g b.</li><li><strong>Уникалност (η-конверсия): </strong>Възстановяването на конструкторите дава идентичността: either Left Right = id (η-конверсия).</li></ul>
-<p><em>Haskell: Either a b, универсалният елиминатор either и Maybe a </em><em>≅</em><em> 1 + a</em></p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-:{
-data Either a b where
-  Left  :: a -&gt; Either a b
-  Right :: b -&gt; Either a b
-:}
-
--- Каноничен елиминатор (копроизведение на морфизми [f, g])
-:{
 either :: (a -&gt; c) -&gt; (b -&gt; c) -&gt; Either a b -&gt; c
-either f g e = case e of
-  Left  a -&gt; f a
-  Right b -&gt; g b
-:}
+either f _ (Left x)  = f x
+either _ g (Right y) = g y</code></pre></figure>
+<p>Функцията <code>either</code> от Prelude прави точно това слепване. Забележете, че няма избор как да се държи: върху <code>Left x</code> трябва да даде <code>f x</code>, върху <code>Right y</code> трябва да даде <code>g y</code>. Ако някоя друга функция <code>h :: Either a b -&gt; c</code> се съгласява с <code>f</code> върху левия клон и с <code>g</code> върху десния, тя е същата като <code>either f g</code>. Това „точно една“ е сърцето на универсалното свойство.</p>
 
--- Обратна посока на биекцията: разлагане на изходяща стрелка
-:{
-unEither :: (Either a b -&gt; c) -&gt; (a -&gt; c, b -&gt; c)
-unEither h = (h . Left, h . Right)
-:}
+<figure class="codeblock"><figcaption><span class="code-label">Схема</span></figcaption><pre><code>        Left          Right
+  a -----------&gt; a + b &lt;----------- b
+   \              |              /
+    \             | either f g  /
+     f            v            g
+      \--------&gt;  c  &lt;--------/</code></pre></figure>
 
--- Maybe a като сума 1 + a (частични функции)
-data Maybe a = Nothing | Just a</code></pre></figure>
-<h2><strong>Съответствието на Къри</strong><strong>-</strong><strong>Хауърд</strong><strong>-</strong><strong>Ламбек</strong></h2>
-<p><strong>Единна перспектива: </strong>Сумата в теорията на категориите, типът Either в програмирането и логическата дизюнкция (OR) са три лица на една и съща абстракция:</p>
-<p></p>
-<figure class="book-figure"><img src="assets/figures/rId72.png" alt="Picture 41" loading="lazy"></figure>
-<h2><strong>Кокартезиански категории и Алгебра на сумите</strong></h2>
-<p><strong>Аритметика на типовете: </strong>Категория, в която съществуват начален обект 0 и копроизведение a + b за всяка двойка обекти, се нарича <strong>кокартезианска</strong> (<strong>cocartesian category</strong>). В нея сумата образува симетрична моноидална структура с неутрален елемент 0, като всички алгебрични закони важат с точност до изоморфизъм (≅).</p>
-<p><strong>Неутрален елемент (Identity): </strong>a + 0 ≅ a (и 1 + 0 ≅ 1) - прибавянето на Void не добавя нови стойности, защото единствената стрелка от 0 към целевия обект е absurd.</p>
-<p><strong>Комутативност (Symmetry): </strong>a + b ≅ b + a - симетрията между Left и Right се свидетелства от инволюцията swapEither.</p>
-<p><strong>Асоциативност (Associativity): </strong>(a + b) + c ≅ a + (b + c) - вложените суми се прегрупират без загуба на информация чрез асоциатор.</p>
-<p><strong>Дистрибутивност спрямо произведение: </strong>(b + c) × a ≅ (b × a) + (c × a) - в бикартезиански затворени категории (BCC) произведението се разпределя над сумата (тъй като функторът (− × a) е ляво спрегнат на експоненциала (−)^a и следователно запазва колимитите).</p>
-<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>-- 1. Неутрален елемент: Either a Void ≅ a
--- Void и absurd идват от Data.Void, не от Prelude:
--- import Data.Void (Void, absurd)
-elimZero :: Either a Void -&gt; a
-elimZero (Left a)  = a
-elimZero (Right v) = absurd v
+<p>В езика на категориите: копроизведението на <code>a</code> и <code>b</code> е обект <code>a + b</code> с две стрелки <code>Left :: a -&gt; a + b</code> и <code>Right :: b -&gt; a + b</code>, така че за всеки обект <code>c</code> и всеки две стрелки <code>f :: a -&gt; c</code>, <code>g :: b -&gt; c</code> съществува единствена стрелка <code>[f, g] :: a + b -&gt; c</code>, за която <code>[f, g] . Left = f</code> и <code>[f, g] . Right = g</code>. Скобите <code>[f, g]</code> са само друго име за <code>either f g</code>.</p>
 
-introZero :: a -&gt; Either a Void
-introZero = Left
+<h2>Защо единствеността е важна</h2>
+<p>Без единственост договорът би бил слаб: много типове могат да приемат стрелки от <code>a</code> и <code>b</code>. Например типът <code>(a, b)</code> също приема, но по твърде много начини. Единствеността казва, че сумата не носи излишна информация. Тя помни точно клона и стойността в него - нищо повече. Затова два различни типа, които и двата изпълняват свойството, са изоморфни: стрелките между тях се получават от самото свойство и се оказват обратни една на друга.</p>
+<p>Практическият извод за програмиста е прост и полезен: когато пишете функция от <code>Either a b</code>, не ви трябва нищо друго освен двата случая. Ако кодът ви пита „а какво още знаем за тази стойност“, значи или типът е грешен, или въпросът е излишен.</p>
 
--- 2. Комутативност: Either a b ≅ Either b a
-swapEither :: Either a b -&gt; Either b a
-swapEither (Left a)  = Right a
-swapEither (Right b) = Left b
+<h2>Сумата като функтор и като сбор</h2>
+<p>Фиксирайте левия клон и оставете десния да се движи. Получавате функтор <code>Either a</code>: <code>fmap</code> прилага функцията само върху <code>Right</code>, а <code>Left</code> минава непокътнат. Това е причината <code>Either e</code> да се използва за грешки: левият клон е изходът за провал, десният носи продължението на сметката.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span></figcaption><pre><code>λ&gt; fmap (+1) (Right 41 :: Either String Int)
+Right 42
+λ&gt; fmap (+1) (Left "няма" :: Either String Int)
+Left "няма"</code></pre></figure>
+<p>Има и сметка с броене. Ако <code>a</code> има <code>m</code> стойности, а <code>b</code> има <code>n</code>, сумата има <code>m + n</code>. Затова я наричаме сума. Типът <code>Bool</code> е сума от две единици: <code>Either () ()</code> има точно две стойности и е изоморфен на <code>Bool</code>. Типът <code>Maybe a</code> е <code>Either () a</code> с по-хубави имена на конструкторите. Когато видите <code>Maybe</code>, мислете „единица плюс <code>a</code>“ и много формули ще станат прозрачни.</p>
 
--- 3. Асоциативност: Either (Either a b) c ≅ Either a (Either b c)
-assocSum :: Either (Either a b) c -&gt; Either a (Either b c)
-assocSum (Left (Left a))  = Left a
-assocSum (Left (Right b)) = Right (Left b)
-assocSum (Right c)        = Right (Right c)
+<h2>Дистрибутивност: умножението влиза в скобата</h2>
+<p>При числата <code>x * (y + z) = x * y + x * z</code>. При типовете произведението се разпределя върху сумата по същия начин:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>distrib :: (a, Either b c) -&gt; Either (a, b) (a, c)
+distrib (x, Left y)  = Left (x, y)
+distrib (x, Right z) = Right (x, z)
 
--- 4. Дистрибутивност: (Either b c, a) ≅ Either (b, a) (c, a)
-undist :: (Either b c, a) -&gt; Either (b, a) (c, a)
-undist (Left b, a)  = Left (b, a)
-undist (Right c, a) = Right (c, a)</code></pre></figure>
-<h2><strong>Функториалност на сумата (Bifunctor)</strong></h2>
-<p><strong>Повдигане на двойка стрелки (bimap): </strong>Сумата е ковариантна и по двата си аргумента - тя е бифунктор (+) : C × C -&gt; C. Ако разполагаме с два морфизма f : a -&gt; a' и g : b -&gt; b', композициите (Left' . f) и (Right' . g) образуват коклин (cospan) към a' + b', което по универсалното свойство индуцира единствен морфизъм f + g : a + b -&gt; a' + b'.</p>
-<figure class="book-figure"><img src="assets/figures/rId74.png" alt="Picture 42" loading="lazy"><figcaption><em> </em><em>Фиг</em><em>. 3: </em><em>Функториалност на сумата. Двойката морфизми (f, g) се повдига до bimap f g = either (Left . f) (Right . g).</em></figcaption></figure>
-<p><em>Haskell: Инстанция на Bifunctor за Either</em></p>
-<figure class="codeblock"><figcaption><span class="code-label read">Само за четене</span><span class="code-lang">Haskell</span></figcaption><pre><code class="language-haskell">-- Само за четене
-:{
-class Bifunctor f where
-  bimap :: (a -&gt; a&#x27;) -&gt; (b -&gt; b&#x27;) -&gt; f a b -&gt; f a&#x27; b&#x27;
-:}
+undistrib :: Either (a, b) (a, c) -&gt; (a, Either b c)
+undistrib (Left (x, y))  = (x, Left y)
+undistrib (Right (x, z)) = (x, Right z)</code></pre></figure>
+<p>Двете функции са обратни. Това не е любопитна дреболия, а работен инструмент: когато една двойка носи избор, можете да изнесете избора навън и да обработвате всеки случай отделно, без да губите общата част. Обратната посока също е полезна - тя събира общата част на едно място.</p>
+<p>Забележете асиметрията: сумата не се разпределя върху произведението. Типът <code>Either a (b, c)</code> не е същият като <code>(Either a b, Either a c)</code> - вторият допуска комбинации, в които левият и десният избор си противоречат. Алгебрата на типовете прилича на аритметиката, но не е аритметика; всяка формула трябва да се провери със стрелки.</p>
 
-:{
-instance Bifunctor Either where
-  -- Категоричен запис чрез универсалния елиминатор:
-  bimap f g = either (Left . f) (Right . g)
-  -- Еквивалентно чрез pattern matching:
-  -- bimap f _ (Left a)  = Left (f a)
-  -- bimap _ g (Right b) = Right (g b)
-:}</code></pre></figure>
-<h2><strong>По-висша абстракция: колимити и спрегнатост</strong></h2>
-<p><strong>Развитие на концепцията в книгата: </strong>В по-късните глави на книгата Бартош Милевски преформулира сумите на три по-високи нива на абстракция, които обединяват алгебричните типове с универсалните конструкции:</p>
-<p><strong> Копроизведението като колимит и коконус (cocone)</strong></p>
-<p><strong>Формула с естествен изоморфизъм: </strong>Нека J е дискретната категория с два обекта {1, 2}. Диаграма D : J -&gt; C избира двойка обекти ⟨a, b⟩, а константният функтор Δc : J -&gt; C избира целевия обект c. Естествена трансформация α : D -&gt; Δc представлява двойка стрелки към общ връх - коконус (cocone). Не го бъркайте с коклина (cospan), който е двойка стрелки от два обекта към общ трети, без диаграмата да е фиксирана. Копроизведението a + b е представящият обект (колимитът) на тези конуси:</p>
-<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>[J, C](D, Δc) ≅ C(a + b, c)   ⟺   [J, C](⟨a, b⟩, Δc) ≅ C(a + b, c)</code></pre></figure>
-<p><strong>Спрегнатост (+)</strong><strong> </strong><strong>⊣</strong><strong> Δ (Sum Adjunction)</strong></p>
-<p><strong>Единица и коединица на спрегнатостта: </strong>Двойката стрелки (f : a -&gt; c, g : b -&gt; c) е единичен морфизъм в продуктовата категория C × C от ⟨a, b⟩ към Δc = ⟨c, c⟩, където Δ : C -&gt; C × C е диагоналният функтор. Така сумата се оказва ляво спрегнат функтор на Δ (докато произведението е дясно спрегнат: (+) ⊣ Δ ⊣ (×)):</p>
-<p></p>
-<figure class="book-figure"><img src="assets/figures/rId76.png" alt="Picture 43" loading="lazy"><figcaption><em>Фиг. 4: Спрегнатостта (+) </em><em>⊣</em><em> </em><em>Δ</em><em> </em><em>свързва</em><em> </em><em>морфизмите</em><em> </em><em>в</em><em> C </em><em>×</em><em> C </em><em>с</em><em> </em><em>морфизмите</em><em> </em><em>от</em><em> a + b </em><em>в</em><em> C.</em></figcaption></figure>
-<ul><li><strong>Единица (Unit η): </strong>Замествайки c с a + b, идентичността id_{a+b} се пренася в единицата η : ⟨a, b⟩ -&gt; Δ(a + b), чиито компоненти са точно инекциите ⟨Left, Right⟩.</li><li><strong>Коединица (Counit ε / Codiagonal): </strong>Замествайки ⟨a, b⟩ с Δc, идентичността id_{Δc} се пренася в коединицата ε : c + c -&gt; c, известна като codiagonal (either id id) - функцията, която сгъва два еднакви клона в един.</li></ul>
-<h2><strong>Решения на ключови упражнения за суми</strong></h2>
-<p><em>Haskell: решения на избрани упражнения за копроизведения</em></p>
-<figure class="codeblock"><figcaption><span class="code-lang">Запис</span></figcaption><pre><code>-- Всичките 4 функции от Bool -&gt; Bool (2^2 = 4)
-idBool, notBool, constTrue, constFalse :: Bool -&gt; Bool
-idBool     b = if b then True  else False
-notBool    b = if b then False else True
-constTrue  b = if b then True  else True
-constFalse b = if b then False else False
+<h2>Празната сума</h2>
+<p>Какво е сумата на нула типа? Тип без стойности - <code>Void</code>. От <code>Void</code> излиза единствена стрелка към всеки тип, защото няма случай, който да трябва да се обработи. Това е началният обект от първата книга, видян от другата страна: той е празното копроизведение, както <code>()</code> е празното произведение. Симетрията е пълна - обърнете всички стрелки и сумите стават произведения.</p>
+<figure class="codeblock"><figcaption><span class="code-label">Пробвайте в GHCi</span></figcaption><pre><code>λ&gt; import Data.Void
+λ&gt; :t absurd
+absurd :: Void -&gt; a</code></pre></figure>
 
--- Канонична стрелка (вижте и упражнение II.13.4 в „Типове произведения“): Either b (a, b) -&gt; (Maybe a, b)
-maybeAB :: Either b (a, b) -&gt; (Maybe a, b)
-maybeAB (Left b)       = (Nothing, b)
-maybeAB (Right (a, b)) = (Just a,  b)
+<h2>Сумата в практиката: грешки с имена</h2>
+<p>Най-честата употреба на сумата в програмите е да се даде име на всеки начин, по който нещо може да се провали. Типът <code>Either String a</code> казва само, че грешката е текст. По-добрият навик е собствен тип-сума за грешките, в който всеки конструктор носи точно данните за своя случай:</p>
+<figure class="codeblock"><figcaption><span class="code-label">Запис</span></figcaption><pre><code>data ParseError
+  = EmptyInput
+  | BadChar Char Int      -- знак и позиция
+  | TooLong Int           -- действителна дължина
+  deriving (Show)
 
--- Изоморфизъм (Bool, a) ≅ Either a a
-toEither :: (Bool, a) -&gt; Either a a
-toEither (True,  x) = Left x
-toEither (False, x) = Right x
+describe :: ParseError -&gt; String
+describe EmptyInput     = "празен вход"
+describe (BadChar c i)  = "лош знак " ++ show c ++ " на позиция " ++ show i
+describe (TooLong n)    = "твърде дълго: " ++ show n</code></pre></figure>
+<p>Функцията <code>describe</code> е <code>either</code> за три клона: по една функция за всеки конструктор, слепени от съпоставянето с образец. Ако утре добавите четвърти конструктор, компилаторът ще ви посочи всяко място, където слепването е непълно. Това е универсалното свойство като инструмент за поддръжка: сумата помни всички случаи, за да не ги забравите вие.</p>
+<p>Обратният навик също си струва: когато видите няколко булеви флага, които се изключват взаимно, вероятно гледате сума, маскирана като произведение. Два флага допускат четири комбинации, от които една или две са безсмислени; типът-сума допуска точно смислените. Замяната на невъзможните състояния с невъзможни за записване е най-евтината форма на доказателство в програмирането.</p>
 
-fromEither :: Either a a -&gt; (Bool, a)
-fromEither (Left x)  = (True,  x)
-fromEither (Right x) = (False, x)</code></pre></figure>
+<div class="exercise"><p><strong>Упражнение 1.</strong> Напишете изоморфизма между <code>Either a b</code> и <code>Either b a</code> и проверете, че двете посоки се унищожават.</p></div>
+<div class="exercise"><p><strong>Упражнение 2.</strong> Покажете, че <code>Either a (Either b c)</code> и <code>Either (Either a b) c</code> са изоморфни. Колко стойности има всеки, ако <code>a</code>, <code>b</code> и <code>c</code> имат съответно 2, 3 и 5?</p></div>
+<div class="exercise"><p><strong>Упражнение 3.</strong> Функцията <code>either id id :: Either a a -&gt; a</code> сгъва два еднакви клона. Намерете стрелка в обратната посока и обяснете защо тя не е обратна на първата.</p></div>
+<div class="exercise"><p><strong>Упражнение 4.</strong> Изразете <code>Maybe (Either a b)</code> като сума от три клона и напишете функцията, която я превръща в <code>Either (Maybe a) b</code>. Има ли обратна?</p></div>
 
-
+<div class="summary-box"><p><strong>Накратко.</strong> Сумата е определена от това, че две функции от клоновете се слепват в точно една функция от цялото. <code>Either</code> е този договор в Haskell, <code>Maybe a</code> е единица плюс <code>a</code>, <code>Void</code> е празната сума, а произведението се разпределя върху сумата както при числата.</p></div>
 
 <nav class="pager" aria-label="Навигация между страници"><a href="part2-function-types.html"><small>Предишна</small>Функционални типове в дълбочина</a><a class="next" href="part2-products.html"><small>Следваща</small>Типове произведения, моноидални категории и вътрешни моноиди</a></nav>
 </article></main>
-<footer>„На групи и монади“ Евгени Екимов. <span style="font-size:.85em">haskell junkie</span></footer>
+<footer>„На групи и монади“ Евгени Стоянов. <span style="font-size:.85em">haskell junkie</span></footer>
 <script>(function(){var b=document.querySelector('.theme-toggle');function sync(){var l=document.documentElement.classList.contains('light');b.textContent=l?'Черна тема':'Светла тема';b.setAttribute('aria-pressed',l?'true':'false')}b.addEventListener('click',function(){var l=document.documentElement.classList.toggle('light');try{localStorage.setItem('intus-theme',l?'light':'dark')}catch(e){}sync()});sync()})();</script>
 </body>
 </html>
